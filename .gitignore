@@ -1,0 +1,20 @@
+# Secrets & credentials
+.env
+credentials/
+*.secret.json
+*token*.json
+
+# Generated runs & media artifacts
+output/
+runs/
+*.mp4
+*.wav
+*.ass
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
