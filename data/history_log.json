@@ -5,5 +5,12 @@
     "video_id": "O1M7sJuPqKM",
     "model_used": "existing-run",
     "timestamp_utc": "2026-12-13T20:10:06.260166+00:00"
+  },
+  {
+    "topic": "What Happens If You Lock Two AI Models Alone In A Room For 1000 Hours?",
+    "title": "Jab Do AI Ko 1000 Ghante Ke Liye Akela Chhoda Gaya! #Shorts",
+    "video_id": "uVFvP0Utepc",
+    "model_used": "gemini-3.5-flash-lite",
+    "timestamp_utc": "2026-12-14T09:54:59.836298+00:00"
   }
 ]
