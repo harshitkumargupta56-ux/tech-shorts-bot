@@ -65,7 +65,7 @@ def upload_short(
         },
         "status": {
             "privacyStatus": settings.youtube_privacy_status,
-            "selfDeclaredMadeForKids": False,
+            "selfDeclaredMadeForKids": settings.youtube_made_for_kids,
         },
     }
 

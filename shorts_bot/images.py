@@ -1,4 +1,4 @@
-"""9:16 visual generator: Gemini/Imagen AI art with smart Wikimedia Commons fallback."""
+"""9:16 bright storybook visual generator for kids rhymes with Wikimedia fallback."""
 
 from __future__ import annotations
 
@@ -19,19 +19,16 @@ TARGET_WIDTH = 1080
 TARGET_HEIGHT = 1920
 
 _NOISE_WORDS = {
-    "dark",
-    "glowing",
-    "shadows",
-    "shadow",
-    "dramatic",
-    "futuristic",
-    "cinematic",
-    "moody",
-    "intense",
-    "massive",
-    "cyberpunk",
-    "illustration",
+    "cute",
+    "happy",
+    "colorful",
+    "bright",
+    "sunny",
+    "cheerful",
     "vertical",
+    "storybook",
+    "friendly",
+    "little",
 }
 
 
@@ -43,15 +40,15 @@ class BeatImage:
 
 
 def _generate_via_gemini(settings: Settings, prompt: str) -> tuple[bytes, str]:
-    """Generate a 9:16 illustration using Gemini or Imagen models."""
+    """Generate a 9:16 bright cartoon illustration using Gemini or Imagen models."""
     if not settings.gemini_api_key:
         raise RuntimeError("GEMINI_API_KEY is missing.")
 
     client = genai.Client(api_key=settings.gemini_api_key)
     styled_prompt = (
-        f"{prompt}. Vertical 9:16 cinematic composition, dramatic documentary lighting, "
-        "high-contrast shadows, rich atmosphere, ultra-detailed editorial illustration, "
-        "strictly no text, no letters, no numbers, no watermarks."
+        f"{prompt}. Vertical 9:16 children's picture-book / 3D cartoon style, "
+        "bright sunny colors, joyful smiling characters, crisp clean shapes, "
+        "strictly family-friendly, no text, no letters, no numbers, no watermarks."
     )
 
     errors: list[str] = []
@@ -93,7 +90,7 @@ def _generate_via_gemini(settings: Settings, prompt: str) -> tuple[bytes, str]:
 def _fetch_via_pollinations(prompt: str, seed: int) -> tuple[bytes, str]:
     """Fallback free AI image generation via Pollinations.ai."""
     encoded = quote(
-        f"{prompt}, vertical 9:16 cinematic documentary art, moody lighting, no text"
+        f"{prompt}, vertical 9:16 bright cute kids cartoon illustration, vivid colors, no text"
     )
     url = (
         f"https://image.pollinations.ai/prompt/{encoded}"
@@ -107,7 +104,7 @@ def _fetch_via_pollinations(prompt: str, seed: int) -> tuple[bytes, str]:
 
 
 def _build_wikimedia_queries(keywords: str, beat_number: int) -> list[str]:
-    """Build progressive search queries from specific to broader concrete nouns."""
+    """Build progressive kid-friendly illustration/animal/nature search queries."""
     words = [w.strip(",.") for w in keywords.split() if w.strip(",.")]
     clean = [w for w in words if w.lower() not in _NOISE_WORDS]
 
@@ -119,15 +116,15 @@ def _build_wikimedia_queries(keywords: str, beat_number: int) -> list[str]:
     if len(clean) >= 2:
         candidates.append(" ".join(clean[:2]))
     for word in clean:
-        if len(word) >= 4:
+        if len(word) >= 3:
+            candidates.append(f"{word} illustration")
             candidates.append(word)
 
-    # Curated tech/business documentary fallback queries if all specific words miss
     defaults = [
-        "silicon valley office",
-        "stock exchange trading floor",
-        "server room data center",
-        "modern glass skyscraper",
+        "colorful rainbow illustration",
+        "cute cartoon animal drawing",
+        "toy train colorful",
+        "cartoon stars moon night sky",
     ]
     candidates.append(defaults[(beat_number - 1) % len(defaults)])
 
@@ -144,9 +141,9 @@ def _build_wikimedia_queries(keywords: str, beat_number: int) -> list[str]:
 def _fetch_via_wikimedia(
     keywords: str, beat_number: int, used_urls: set[str]
 ) -> tuple[bytes, str]:
-    """Fetch high-resolution public-domain / CC photography from Wikimedia Commons."""
+    """Fetch colorful public-domain / CC illustrations and photos from Wikimedia Commons."""
     search_url = "https://commons.wikimedia.org/w/api.php"
-    headers = {"User-Agent": "TechShortsBot/1.0 (https://github.com)"}
+    headers = {"User-Agent": "KidsRhymesBot/1.0 (https://github.com)"}
 
     for query in _build_wikimedia_queries(keywords, beat_number):
         params = {
@@ -187,12 +184,12 @@ def _fetch_via_wikimedia(
 
 
 def _render_procedural_card(beat_number: int) -> tuple[bytes, str]:
-    """Offline emergency fallback: dark moody cinematic gradient card."""
+    """Offline emergency fallback: cheerful bright pastel gradient card."""
     palettes = [
-        ((14, 22, 38), (4, 8, 16)),
-        ((32, 16, 24), (8, 5, 10)),
-        ((12, 30, 32), (4, 10, 14)),
-        ((28, 22, 14), (8, 6, 4)),
+        ((72, 188, 255), (36, 114, 214)),   # Sunny sky blue
+        ((255, 168, 88), (235, 95, 120)),   # Warm coral orange
+        ((106, 224, 168), (42, 158, 134)),  # Mint meadow green
+        ((186, 134, 255), (98, 72, 198)),   # Playful lavender
     ]
     top_rgb, bot_rgb = palettes[(beat_number - 1) % len(palettes)]
     img = Image.new("RGB", (TARGET_WIDTH, TARGET_HEIGHT))
@@ -209,7 +206,7 @@ def _render_procedural_card(beat_number: int) -> tuple[bytes, str]:
 
 
 def _frame_card_9x16(raw_bytes: bytes, dest_path: Path) -> None:
-    """Center-crop to 1080x1920, apply cinematic contrast & lower-third vignette."""
+    """Center-crop to 1080x1920, boost colorful vibrancy, and add soft caption contrast."""
     with Image.open(io.BytesIO(raw_bytes)) as src:
         img = src.convert("RGB")
 
@@ -228,24 +225,20 @@ def _frame_card_9x16(raw_bytes: bytes, dest_path: Path) -> None:
     top = max(0, (new_height - TARGET_HEIGHT) // 2)
     cropped = resized.crop((left, top, left + TARGET_WIDTH, top + TARGET_HEIGHT))
 
-    # Subtle documentary color grade (slightly richer contrast, slightly deeper mood)
-    cropped = ImageEnhance.Contrast(cropped).enhance(1.12)
-    cropped = ImageEnhance.Brightness(cropped).enhance(0.90)
+    # Keep colors bright and vibrant for kids content
+    cropped = ImageEnhance.Color(cropped).enhance(1.18)
+    cropped = ImageEnhance.Brightness(cropped).enhance(1.03)
 
     overlay = Image.new("RGBA", (TARGET_WIDTH, TARGET_HEIGHT), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
 
-    top_band = int(TARGET_HEIGHT * 0.22)
-    for y in range(top_band):
-        alpha = int(115 * (1.0 - y / top_band))
-        draw.line([(0, y), (TARGET_WIDTH, y)], fill=(0, 0, 0, alpha))
-
-    vignette_start = int(TARGET_HEIGHT * 0.50)
+    # Gentle bottom gradient only where captions sit so artwork stays sunny
+    vignette_start = int(TARGET_HEIGHT * 0.62)
     span = TARGET_HEIGHT - vignette_start
     for y in range(vignette_start, TARGET_HEIGHT):
         progress = (y - vignette_start) / max(1, span - 1)
-        alpha = int(215 * (progress ** 1.35))
-        draw.line([(0, y), (TARGET_WIDTH, y)], fill=(4, 6, 12, alpha))
+        alpha = int(155 * (progress ** 1.4))
+        draw.line([(0, y), (TARGET_WIDTH, y)], fill=(12, 18, 42, alpha))
 
     framed = Image.alpha_composite(cropped.convert("RGBA"), overlay).convert("RGB")
     dest_path.parent.mkdir(parents=True, exist_ok=True)
@@ -278,7 +271,6 @@ def generate_beat_images(
                     f"{msg.splitlines()[0]}"
                 )
                 if "limit: 0" in msg or "RESOURCE_EXHAUSTED" in msg:
-                    # Free-tier quota is 0 for Gemini image models; skip remaining beats.
                     gemini_disabled = True
 
         if raw_bytes is None and settings.image_provider != "wikimedia" and not pollinations_disabled:

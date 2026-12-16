@@ -48,6 +48,7 @@ class Settings:
 
     youtube_privacy_status: str
     youtube_category_id: str
+    youtube_made_for_kids: bool
     ffmpeg_path: str | None
 
 
@@ -73,21 +74,26 @@ def get_settings() -> Settings:
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         script_models=_split_csv(
             os.getenv("SCRIPT_MODELS", ""),
-            ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"],
+            [
+                "gemini-3.5-flash-lite",
+                "gemini-3.5-flash",
+                "gemini-3.8-flash",
+                "gemini-3.1-flash-lite",
+            ],
         ),
         tts_models=_split_csv(
             os.getenv("TTS_MODELS", ""),
             ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"],
         ),
-        tts_voice=os.getenv("TTS_VOICE", "Charon").strip() or "Charon",
+        tts_voice=os.getenv("TTS_VOICE", "Puck").strip() or "Puck",
         tts_timeout_seconds=int(os.getenv("TTS_TIMEOUT_SECONDS", "90")),
         image_provider=os.getenv("IMAGE_PROVIDER", "gemini").strip().lower() or "gemini",
         image_models=_split_csv(
             os.getenv("IMAGE_MODELS", ""),
             [
+                "gemini-3.1-flash-lite-image",
                 "gemini-3.1-flash-image",
-                "gemini-nano-banana-2.1",
-                "imagen-4.0-generate-001",
+                "gemini-3-pro-image",
             ],
         ),
         image_fallback_pollinations=_parse_bool(
@@ -95,6 +101,9 @@ def get_settings() -> Settings:
         ),
         youtube_privacy_status=os.getenv("YOUTUBE_PRIVACY_STATUS", "public").strip()
         or "public",
-        youtube_category_id=os.getenv("YOUTUBE_CATEGORY_ID", "28").strip() or "28",
+        youtube_category_id=os.getenv("YOUTUBE_CATEGORY_ID", "27").strip() or "27",
+        youtube_made_for_kids=_parse_bool(
+            os.getenv("YOUTUBE_MADE_FOR_KIDS", "true"), default=True
+        ),
         ffmpeg_path=os.getenv("FFMPEG_PATH", "").strip() or None,
     )
