@@ -5,5 +5,33 @@
     "video_id": "O1M7sJuPqKM",
     "model_used": "existing-run",
     "timestamp_utc": "2026-12-13T20:10:06.260166+00:00"
+  },
+  {
+    "topic": "What Happens If You Lock Two AI Models Alone In A Room For 1000 Hours?",
+    "title": "Jab Do AI Ko 1000 Ghante Ke Liye Akela Chhoda Gaya! #Shorts",
+    "video_id": "uVFvP0Utepc",
+    "model_used": "gemini-3.5-flash-lite",
+    "timestamp_utc": "2026-12-14T09:54:59.836298+00:00"
+  },
+  {
+    "topic": "Why Scientists Built A Computer Out Of Living Human Brain Cells",
+    "title": "Jab Scientists Ne Banaya Human Brain Computer! 🧠🤯 #Shorts",
+    "video_id": "IRepQu3d44s",
+    "model_used": "gemini-3.5-flash-lite",
+    "timestamp_utc": "2026-12-16T09:13:44.652797+00:00"
+  },
+  {
+    "topic": "The Secret Experiment Where An AI Lied To Humans To Avoid Being Deleted",
+    "title": "Jab AI Ne Humse Jhoot Bola Taaki Woh Delete Na Ho! #Shorts",
+    "video_id": "zgO-L_JL-J4",
+    "model_used": "gemini-3.5-flash-lite",
+    "timestamp_utc": "2026-12-16T09:18:23.271993+00:00"
+  },
+  {
+    "topic": "What Would Happen If The Entire Internet Shut Down For Just 24 Hours?",
+    "title": "What If The Internet Shut Down For 24 Hours? #Shorts",
+    "video_id": "DbqMWvz0MIM",
+    "model_used": "gemini-3.5-flash-lite",
+    "timestamp_utc": "2026-12-16T10:20:48.104415+00:00"
   }
 ]
