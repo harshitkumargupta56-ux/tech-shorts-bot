@@ -33,5 +33,12 @@
     "video_id": "DbqMWvz0MIM",
     "model_used": "gemini-3.5-flash-lite",
     "timestamp_utc": "2026-12-16T10:20:48.104415+00:00"
+  },
+  {
+    "topic": "Bouncing Farm Animals: Moo, Baa, Quack! (Animal Sounds Rhyme)",
+    "title": "Bouncing Farm Animals Song! Moo Baa Quack #Shorts",
+    "video_id": "mTmh1Xc9TRY",
+    "model_used": "gemini-3.5-flash-lite",
+    "timestamp_utc": "2026-12-16T11:58:57.725914+00:00"
   }
 ]
