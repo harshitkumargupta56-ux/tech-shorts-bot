@@ -24,6 +24,8 @@ def run_smoke_test() -> Path:
                 caption_text="1997 mein Apple ke paas sirf 90 din bache the aur ek $50 million daav ne sab badal diya.",
                 image_prompt="Dramatic tech boardroom",
                 visual_keywords="apple computer vintage",
+                data_callout="90 DAYS TO BANKRUPTCY",
+                data_detail="Apple survived via a $150M lifeline deal",
             )
             for i in range(1, 5)
         ]

@@ -14,15 +14,15 @@ class ScriptBeat(BaseModel):
     beat_number: int = Field(description="Beat index from 1 to 4.")
     narration: str = Field(
         description=(
-            "Spoken Hindi voiceover in Devanagari script (24-36 words), mixing natural "
-            "spoken Hindi with common English tech terms (like AI, ChatGPT, 4D, server, "
-            "quantum) in dramatic documentary/curiosity style. Plain spoken text only."
+            "Fast, punchy spoken Hindi voiceover in Devanagari script (15-22 words), "
+            "mixing natural Hindi with English tech terms (AI, Quantum, CPU, GPU, RSA). "
+            "Zero filler words, crisp documentary/explainer energy."
         )
     )
     caption_text: str = Field(
         description=(
-            "Exact Romanized Hinglish transliteration of narration for bold word-pop "
-            "captions (e.g. 'Maine AI se ek aisa sawaal poochha...'). Same word count/flow."
+            "Exact Hinglish transliteration of narration using ONLY plain ASCII Roman "
+            "letters (A-Z, a-z, 0-9, basic punctuation) — NEVER Devanagari characters."
         )
     )
     image_prompt: str = Field(
@@ -37,6 +37,17 @@ class ScriptBeat(BaseModel):
             "2-3 concrete English photography nouns describing a real-world scene "
             "(e.g. 'artificial intelligence robot neon', 'deep space nebula galaxy', "
             "'quantum computer laboratory')."
+        )
+    )
+    data_callout: str = Field(
+        description=(
+            "Short punchy 2-4 word English tech stat/headline for the explainer stickman's "
+            "data board (e.g. '1,000,000x FASTER', '2048-BIT RSA BROKEN', '0.001 SEC LATENCY')."
+        )
+    )
+    data_detail: str = Field(
+        description=(
+            "Concise 5-8 word English explanation shown under the headline on the tech data card."
         )
     )
 
@@ -66,29 +77,28 @@ class ShortScript(BaseModel):
 
 def _build_prompt(topic: str) -> str:
     return (
-        "You are an elite Hindi science & AI-experiment YouTube Shorts writer "
-        "(similar to top Indian curiosity channels like FactTechz).\n\n"
+        "You are an elite Hindi tech explainer writer (fast, sharp, Vox/FactTechz-grade "
+        "YouTube Shorts pacing).\n\n"
         f"Topic: {topic}\n\n"
-        "Write a mind-blowing, dramatic 4-beat Hindi script designed to run 40 to 50 seconds "
-        "when spoken aloud:\n"
-        "- Beat 1 (The Hook): Immediate curiosity hook in conversational Hindi — drop the "
-        "viewer straight into a bizarre AI experiment, paradox, or 'what if' mystery in the "
-        "first 3 seconds.\n"
-        "- Beat 2 (The Experiment / Setup): Explain what happens when you test or push this "
-        "technology/idea to the extreme.\n"
-        "- Beat 3 (The Mind-Blowing Twist): Reveal the shocking, unexpected, or eerie result.\n"
-        "- Beat 4 (The Payoff): Leave the viewer stunned with a dramatic conclusion and a "
-        "thought-provoking final line.\n\n"
+        "Write a snappy, high-retention 4-beat Hindi script designed to run 25 to 34 seconds "
+        "total when spoken aloud:\n"
+        "- Beat 1 (0-7s Hook): One shocking, mind-bending tech fact or question in the first "
+        "2 seconds. Zero slow intros.\n"
+        "- Beat 2 (7-16s Tech Breakdown): Explain the core mechanism with a concrete number or "
+        "comparison.\n"
+        "- Beat 3 (16-25s Twist / Impact): Reveal the surprising real-world consequence.\n"
+        "- Beat 4 (25-33s Sharp Payoff): Deliver a crisp, memorable closing takeaway.\n\n"
         "Strict rules:\n"
-        "- Write `narration` in natural, engaging spoken Hindi (Devanagari script), keeping "
-        "popular English tech words like AI, ChatGPT, 3D, 4D, quantum, server, glitch in "
-        "plain English/Roman or standard Hindi pronunciation.\n"
-        "- Write `caption_text` as the exact Hinglish (Roman letters) version of `narration` "
-        "so it renders crisply in bold all-caps Impact captions.\n"
-        "- Total spoken narration across all 4 beats MUST be 105 to 135 words.\n"
+        "- Write `narration` in clean Devanagari Hindi (with English tech words like AI, "
+        "Quantum, RSA, CPU in plain English). Do NOT invent awkward Roman spellings.\n"
+        "- Write `caption_text` as crisp Hinglish (Roman letters) matching `narration`.\n"
+        "- Total words across all 4 beats MUST be 65 to 85 words (fast and punchy!).\n"
         "- Narration must contain ONLY spoken words (no brackets, no SFX notes, no emojis).\n"
-        "- Each beat's `image_prompt` must describe a vertical 9:16 dramatic visual with rich "
-        "cosmic/sci-fi lighting and zero embedded text.\n"
+        "- Each beat's `data_callout` (2-4 words, e.g. '10,000 YEARS -> 3 SEC') + "
+        "`data_detail` (4-7 words) must show a concrete tech metric/mechanism that our "
+        "animated stick-character presenter explains on screen.\n"
+        "- Each beat's `image_prompt` must describe a vertical 9:16 sleek dark tech visual "
+        "with zero embedded text.\n"
     )
 
 

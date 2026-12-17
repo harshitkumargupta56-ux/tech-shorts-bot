@@ -10,6 +10,7 @@ from shorts_bot.captions import build_ass_captions
 from shorts_bot.config import Settings
 from shorts_bot.images import BeatImage
 from shorts_bot.script_gen import ScriptBeat
+from shorts_bot.stickman import STICKMAN_FPS, render_stickman_sequence
 from shorts_bot.tts import BeatAudio
 
 
@@ -54,7 +55,7 @@ def render_video(
     beat_audios: list[BeatAudio],
     output_mp4: Path,
 ) -> Path:
-    """Render 1080x1920 30fps MP4 with Ken Burns zoom, voiceover, and ASS captions."""
+    """Render 1080x1920 30fps MP4 with Ken Burns zoom, stickman explainer, and ASS captions."""
     ffmpeg_exe = resolve_ffmpeg(settings)
     _stage_fonts_dir(settings, run_dir)
 
@@ -68,6 +69,16 @@ def render_video(
         output_path=run_dir / "captions.ass",
     )
 
+    stickman_dir: Path | None = None
+    if settings.enable_stickman:
+        stickman_dir = render_stickman_sequence(
+            settings=settings,
+            beats=beats,
+            beat_audios=beat_audios,
+            beat_durations=exact_durations,
+            stickman_dir=run_dir / "stickman",
+        )
+
     cmd: list[str] = [ffmpeg_exe, "-y"]
     for img in beat_images:
         rel_img = img.image_path.relative_to(run_dir).as_posix()
@@ -75,15 +86,16 @@ def render_video(
     for audio in beat_audios:
         rel_aud = audio.wav_path.relative_to(run_dir).as_posix()
         cmd.extend(["-i", rel_aud])
+    if stickman_dir is not None:
+        cmd.extend(["-framerate", str(STICKMAN_FPS), "-i", "stickman/frame_%04d.png"])
 
     n_beats = len(beats)
     filter_parts: list[str] = []
 
     for idx, (frames, dur) in enumerate(zip(frame_counts, exact_durations)):
-        # Subtle slow zoom-in per beat for documentary motion
         filter_parts.append(
             f"[{idx}:v]scale=1620:2880:flags=lanczos,"
-            f"zoompan=z='min(zoom+0.0005,1.12)':"
+            f"zoompan=z='min(zoom+0.0007,1.15)':"
             f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
             f"d={frames}:s={WIDTH}x{HEIGHT}:fps={FPS},"
             f"setsar=1,trim=duration={dur:.4f},setpts=PTS-STARTPTS[v{idx}]"
@@ -95,11 +107,21 @@ def render_video(
 
     concat_inputs = "".join(f"[v{i}][a{i}]" for i in range(n_beats))
     rel_ass = ass_path.relative_to(run_dir).as_posix()
-    filter_parts.append(
-        f"{concat_inputs}concat=n={n_beats}:v=1:a=1[vcat][acat];"
-        f"[vcat]ass={rel_ass}:fontsdir=fonts,format=yuv420p[vout];"
-        f"[acat]loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
-    )
+
+    if stickman_dir is not None:
+        stick_idx = n_beats * 2
+        filter_parts.append(
+            f"{concat_inputs}concat=n={n_beats}:v=1:a=1[vcat][acat];"
+            f"[vcat][{stick_idx}:v]overlay=60:1010:shortest=1[vstick];"
+            f"[vstick]ass={rel_ass}:fontsdir=fonts,format=yuv420p[vout];"
+            f"[acat]loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
+        )
+    else:
+        filter_parts.append(
+            f"{concat_inputs}concat=n={n_beats}:v=1:a=1[vcat][acat];"
+            f"[vcat]ass={rel_ass}:fontsdir=fonts,format=yuv420p[vout];"
+            f"[acat]loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
+        )
 
     rel_out = output_mp4.relative_to(run_dir).as_posix()
     cmd.extend(

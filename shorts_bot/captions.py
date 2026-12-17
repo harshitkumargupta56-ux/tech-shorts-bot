@@ -18,7 +18,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: PopCaption,Impact,92,&H00FFFFFF,&H0000D7FF,&H00000000,&H96000000,-1,0,0,0,100,100,2,0,1,6,4,2,70,70,360,1
+Style: PopCaption,Impact,84,&H00FFFFFF,&H0000D7FF,&H00000000,&H96000000,-1,0,0,0,100,100,2,0,1,6,4,2,70,70,320,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -73,6 +73,8 @@ def build_ass_captions(
 
     for beat, duration in zip(beats, beat_durations):
         display_text = getattr(beat, "caption_text", "") or beat.narration
+        # Impact only supports ASCII/Latin glyphs; strip stray non-ASCII characters safely.
+        display_text = re.sub(r"[^\x20-\x7E]", "", display_text)
         chunks = _chunk_words(display_text)
         if not chunks:
             cursor += duration

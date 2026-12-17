@@ -49,6 +49,7 @@ class Settings:
     youtube_privacy_status: str
     youtube_category_id: str
     youtube_made_for_kids: bool
+    enable_stickman: bool
     ffmpeg_path: str | None
 
 
@@ -104,6 +105,9 @@ def get_settings() -> Settings:
         youtube_category_id=os.getenv("YOUTUBE_CATEGORY_ID", "28").strip() or "28",
         youtube_made_for_kids=_parse_bool(
             os.getenv("YOUTUBE_MADE_FOR_KIDS", "false"), default=False
+        ),
+        enable_stickman=_parse_bool(
+            os.getenv("ENABLE_STICKMAN", "true"), default=True
         ),
         ffmpeg_path=os.getenv("FFMPEG_PATH", "").strip() or None,
     )

@@ -46,6 +46,7 @@ jobs:
             printf 'YOUTUBE_PRIVACY_STATUS=public\n'
             printf 'YOUTUBE_CATEGORY_ID=28\n'
             printf 'YOUTUBE_MADE_FOR_KIDS=false\n'
+            printf 'ENABLE_STICKMAN=true\n'
           } > .env
           printf '%s' "$YOUTUBE_CLIENT_SECRETS_JSON" > credentials/client_secret.json
           printf '%s' "$YOUTUBE_TOKEN_JSON" > credentials/youtube_token.json
