@@ -46,12 +46,9 @@ def _generate_fresh_topic(settings: Settings, used_topics: set[str]) -> str:
     client = genai.Client(api_key=settings.gemini_api_key)
     recent_list = "\n".join(f"- {t}" for t in sorted(used_topics)[-40:]) or "(none yet)"
     prompt = (
-        "Generate ONE mind-blowing, curiosity-driven topic about an AI experiment, "
-        "mind-bending technology, quantum/space science, or 'what if' futuristic mystery "
-        "for a 40-50 second Hindi YouTube Short (FactTechz-inspired curiosity style).\n\n"
+        f"{settings.channel.topic_gen_guidelines}\n\n"
         "Requirements:\n"
-        "- Must feel astonishing, mysterious, or experimental (e.g. testing AI limits, "
-        "impossible dimensions, strange science, futuristic tech).\n"
+        "- Return a punchy, non-generic single topic title.\n"
         "- Must NOT repeat or closely overlap with any of these previously covered topics:\n"
         f"{recent_list}\n"
     )

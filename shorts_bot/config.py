@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from dotenv import load_dotenv
 
+from shorts_bot.channels import ChannelProfile, load_channel_profile
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -26,6 +28,7 @@ def _parse_bool(value: str, default: bool = False) -> bool:
 class Settings:
     """Runtime configuration for the Shorts pipeline."""
 
+    channel: ChannelProfile
     base_dir: Path
     data_dir: Path
     fonts_dir: Path
@@ -46,6 +49,7 @@ class Settings:
     image_models: list[str]
     image_fallback_pollinations: bool
 
+    visual_style: str
     youtube_privacy_status: str
     youtube_category_id: str
     youtube_made_for_kids: bool
@@ -53,9 +57,12 @@ class Settings:
     ffmpeg_path: str | None
 
 
-def get_settings() -> Settings:
-    """Load .env from the project root and return validated Settings."""
+def get_settings(channel_id: str | None = None) -> Settings:
+    """Load .env from the project root and merge with the selected channel profile."""
     load_dotenv(BASE_DIR / ".env", override=False)
+
+    resolved_channel = (channel_id or os.getenv("CHANNEL_ID", "tech_hindi")).strip() or "tech_hindi"
+    channel = load_channel_profile(BASE_DIR, resolved_channel)
 
     data_dir = BASE_DIR / "data"
     fonts_dir = BASE_DIR / "fonts"
@@ -63,15 +70,16 @@ def get_settings() -> Settings:
     runs_dir = BASE_DIR / "runs"
 
     return Settings(
+        channel=channel,
         base_dir=BASE_DIR,
         data_dir=data_dir,
         fonts_dir=fonts_dir,
         credentials_dir=credentials_dir,
         runs_dir=runs_dir,
-        topic_queue_path=data_dir / "topic_queue.txt",
-        history_log_path=data_dir / "history_log.json",
+        topic_queue_path=channel.topic_queue_path,
+        history_log_path=channel.history_log_path,
         client_secret_path=credentials_dir / "client_secret.json",
-        youtube_token_path=credentials_dir / "youtube_token.json",
+        youtube_token_path=channel.youtube_token_path,
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         script_models=_split_csv(
             os.getenv("SCRIPT_MODELS", ""),
@@ -86,7 +94,7 @@ def get_settings() -> Settings:
             os.getenv("TTS_MODELS", ""),
             ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"],
         ),
-        tts_voice=os.getenv("TTS_VOICE", "Charon").strip() or "Charon",
+        tts_voice=channel.tts_voice,
         tts_timeout_seconds=int(os.getenv("TTS_TIMEOUT_SECONDS", "90")),
         image_provider=os.getenv("IMAGE_PROVIDER", "gemini").strip().lower() or "gemini",
         image_models=_split_csv(
@@ -100,14 +108,10 @@ def get_settings() -> Settings:
         image_fallback_pollinations=_parse_bool(
             os.getenv("IMAGE_FALLBACK_POLLINATIONS", "true"), default=True
         ),
-        youtube_privacy_status=os.getenv("YOUTUBE_PRIVACY_STATUS", "public").strip()
-        or "public",
-        youtube_category_id=os.getenv("YOUTUBE_CATEGORY_ID", "28").strip() or "28",
-        youtube_made_for_kids=_parse_bool(
-            os.getenv("YOUTUBE_MADE_FOR_KIDS", "false"), default=False
-        ),
-        enable_stickman=_parse_bool(
-            os.getenv("ENABLE_STICKMAN", "true"), default=True
-        ),
+        visual_style=channel.visual_style,
+        youtube_privacy_status=channel.youtube_privacy_status,
+        youtube_category_id=channel.youtube_category_id,
+        youtube_made_for_kids=channel.youtube_made_for_kids,
+        enable_stickman=channel.enable_stickman,
         ffmpeg_path=os.getenv("FFMPEG_PATH", "").strip() or None,
     )

@@ -75,30 +75,18 @@ class ShortScript(BaseModel):
         return beats
 
 
-def _build_prompt(topic: str) -> str:
+def _build_prompt(settings: Settings, topic: str) -> str:
+    ch = settings.channel
     return (
-        "You are an elite Hindi tech explainer writer (fast, sharp, Vox/FactTechz-grade "
-        "YouTube Shorts pacing).\n\n"
+        f"{ch.script_role}\n\n"
         f"Topic: {topic}\n\n"
-        "Write a snappy, high-retention 4-beat Hindi script designed to run 25 to 34 seconds "
-        "total when spoken aloud:\n"
-        "- Beat 1 (0-7s Hook): One shocking, mind-bending tech fact or question in the first "
-        "2 seconds. Zero slow intros.\n"
-        "- Beat 2 (7-16s Tech Breakdown): Explain the core mechanism with a concrete number or "
-        "comparison.\n"
-        "- Beat 3 (16-25s Twist / Impact): Reveal the surprising real-world consequence.\n"
-        "- Beat 4 (25-33s Sharp Payoff): Deliver a crisp, memorable closing takeaway.\n\n"
-        "Strict rules:\n"
-        "- Write `narration` in clean Devanagari Hindi (with English tech words like AI, "
-        "Quantum, RSA, CPU in plain English). Do NOT invent awkward Roman spellings.\n"
-        "- Write `caption_text` as crisp Hinglish (Roman letters) matching `narration`.\n"
-        "- Total words across all 4 beats MUST be 65 to 85 words (fast and punchy!).\n"
-        "- Narration must contain ONLY spoken words (no brackets, no SFX notes, no emojis).\n"
-        "- Each beat's `data_callout` (2-4 words, e.g. '10,000 YEARS -> 3 SEC') + "
-        "`data_detail` (4-7 words) must show a concrete tech metric/mechanism that our "
-        "animated stick-character presenter explains on screen.\n"
-        "- Each beat's `image_prompt` must describe a vertical 9:16 sleek dark tech visual "
-        "with zero embedded text.\n"
+        f"{ch.script_guidelines}\n\n"
+        "Universal strict rules:\n"
+        "- `narration` must contain ONLY spoken words (no brackets, no SFX notes, no emojis).\n"
+        "- `caption_text` MUST use ONLY plain ASCII Roman letters (A-Z, a-z, 0-9, basic "
+        "punctuation) — NEVER Devanagari characters.\n"
+        f"- Include relevant hashtags in `description` such as {ch.default_hashtags}.\n"
+        f"- Each beat's `image_prompt` must match this aesthetic: {ch.image_style_suffix}\n"
     )
 
 
@@ -151,7 +139,7 @@ def generate_script(settings: Settings, topic: str) -> ShortScript:
         raise RuntimeError("GEMINI_API_KEY is required to generate scripts.")
 
     client = genai.Client(api_key=settings.gemini_api_key)
-    prompt = _build_prompt(topic)
+    prompt = _build_prompt(settings, topic)
     errors: list[str] = []
 
     for model in settings.script_models:

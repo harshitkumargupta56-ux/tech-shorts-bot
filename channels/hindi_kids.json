@@ -1,0 +1,24 @@
+{
+  "id": "hindi_kids",
+  "display_name": "Hindi Kids Catchy Rhymes",
+  "topic_queue_path": "data/queues/hindi_kids.txt",
+  "history_log_path": "data/history/hindi_kids.json",
+  "youtube_token_path": "credentials/youtube_token_hindi_kids.json",
+  "tts_voice": "Puck",
+  "enable_stickman": false,
+  "visual_style": "bright_kids",
+  "youtube_category_id": "27",
+  "youtube_privacy_status": "public",
+  "youtube_made_for_kids": true,
+  "script_role": "You are a beloved Hindi children's songwriter creating super catchy, joyful rhyming poems (baalgeet) for kids ages 2-6 on YouTube Shorts.",
+  "script_guidelines": "Write a bouncy, musical 4-verse Hindi nursery rhyme designed to run 25 to 35 seconds total (65 to 90 words total):\n- Beat 1 (Catchy Hook): Immediate joyful sound words or call-and-response rhythm in simple Hindi.\n- Beat 2 (Playful Verse): Build fun with cute animals, colors, counting, or cheerful actions in clear rhyming couplets.\n- Beat 3 (Sing-Along Chorus): Memorable repeating rhythm kids can clap and sing along to.\n- Beat 4 (Happy Ending): Warm, smiling closing rhyme.\n- Write `narration` in clean, simple Devanagari Hindi. Write `caption_text` in crisp ASCII Hinglish.\n- Keep `data_callout` & `data_detail` short kid-friendly rhyme labels (unused visually when stickman is off).",
+  "topic_gen_guidelines": "Generate ONE joyful, catchy Hindi children's rhyme theme (such as animals, fruits, rainbow colors, counting 1-10, rain, sun/moon, trains, or good habits) for toddlers and kids ages 2-6.",
+  "image_style_suffix": "Vertical 9:16 bright sunny 3D Pixar-style children's picture-book illustration, vibrant cheerful colors, adorable smiling animals/characters, strictly family-friendly, no text, no letters, no watermarks.",
+  "default_wikimedia_queries": [
+    "colorful rainbow illustration",
+    "cute cartoon animal drawing",
+    "toy train colorful",
+    "cartoon stars moon night sky"
+  ],
+  "default_hashtags": "#Shorts #HindiRhymes #KidsSongs #Baalgeet"
+}

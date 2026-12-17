@@ -1,0 +1,24 @@
+{
+  "id": "tech_hindi",
+  "display_name": "Hindi Tech & AI Explainer",
+  "topic_queue_path": "data/topic_queue.txt",
+  "history_log_path": "data/history_log.json",
+  "youtube_token_path": "credentials/youtube_token.json",
+  "tts_voice": "Charon",
+  "enable_stickman": true,
+  "visual_style": "tech_noir",
+  "youtube_category_id": "28",
+  "youtube_privacy_status": "public",
+  "youtube_made_for_kids": false,
+  "script_role": "You are an elite Hindi tech explainer writer (fast, sharp, Vox/FactTechz-grade YouTube Shorts pacing).",
+  "script_guidelines": "Write a snappy, high-retention 4-beat Hindi script designed to run 25 to 34 seconds total (65 to 85 words total):\n- Beat 1 (0-7s Hook): One shocking, mind-bending tech fact or question in the first 2 seconds. Zero slow intros.\n- Beat 2 (7-16s Tech Breakdown): Explain the core mechanism with a concrete number or comparison.\n- Beat 3 (16-25s Twist / Impact): Reveal the surprising real-world consequence.\n- Beat 4 (25-33s Sharp Payoff): Deliver a crisp, memorable closing takeaway.\n- Write `narration` in clean Devanagari Hindi (with English tech words like AI, Quantum, RSA, CPU in plain English). Write `caption_text` in crisp ASCII Hinglish.\n- Each beat's `data_callout` (2-4 words) + `data_detail` (4-7 words) must show a concrete tech metric/mechanism.",
+  "topic_gen_guidelines": "Generate ONE mind-blowing, curiosity-driven topic about an AI experiment, futuristic technology, quantum/space science, or cybersecurity mystery for a 25-34 second Hindi YouTube Short.",
+  "image_style_suffix": "Vertical 9:16 sleek dark sci-fi documentary illustration, dramatic chiaroscuro & neon glow lighting, hyper-detailed, strictly no text, no letters, no watermarks.",
+  "default_wikimedia_queries": [
+    "silicon valley office",
+    "quantum computer laboratory",
+    "server room data center",
+    "deep space nebula galaxy"
+  ],
+  "default_hashtags": "#Shorts #TechFacts #AI #HindiFacts"
+}

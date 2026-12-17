@@ -7,7 +7,8 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from shorts_bot.config import get_settings
+from shorts_bot.channels import list_channel_ids
+from shorts_bot.config import BASE_DIR, get_settings
 from shorts_bot.images import generate_beat_images
 from shorts_bot.script_gen import generate_script
 from shorts_bot.topics import log_topic, pick_topic
@@ -18,36 +19,52 @@ from shorts_bot.youtube import upload_short
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Generate (and optionally upload) a 30-50s Tech/AI/Business YouTube Short."
+        description="Generate (and optionally upload) a multi-channel YouTube Short."
+    )
+    parser.add_argument(
+        "--channel",
+        type=str,
+        default="tech_hindi",
+        help="Channel profile ID from channels/*.json (default: tech_hindi).",
+    )
+    parser.add_argument(
+        "--list-channels",
+        action="store_true",
+        help="List all configured channels and exit.",
     )
     parser.add_argument(
         "--upload",
         action="store_true",
-        help="Upload the rendered MP4 to YouTube and update data/history_log.json.",
+        help="Upload the rendered MP4 to YouTube and update the channel's history log.",
     )
     parser.add_argument(
         "--topic",
         type=str,
         default=None,
-        help="Optional explicit topic override instead of reading data/topic_queue.txt.",
+        help="Optional explicit topic override instead of reading the channel topic queue.",
     )
     parser.add_argument(
         "--consume-queue",
         action="store_true",
-        help="Pop the chosen topic from data/topic_queue.txt even without --upload.",
+        help="Pop the chosen topic from the channel queue even without --upload.",
     )
     parser.add_argument(
         "--upload-run",
         type=Path,
         default=None,
-        help="Upload an already-rendered run directory (e.g. runs/20261213_200407).",
+        help="Upload an already-rendered run directory (e.g. runs/tech_hindi/20261213_200407).",
     )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    settings = get_settings()
+    if args.list_channels:
+        print("Available channels:", ", ".join(list_channel_ids(BASE_DIR)))
+        return
+
+    settings = get_settings(args.channel)
+    print(f"[channel] {settings.channel.id} ({settings.channel.display_name})")
 
     if args.upload_run is not None:
         run_dir = args.upload_run.resolve()
@@ -83,7 +100,7 @@ def main() -> None:
     print(f"[1/6] Selected topic: {topic}")
 
     run_stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    run_dir: Path = settings.runs_dir / run_stamp
+    run_dir: Path = settings.runs_dir / settings.channel.id / run_stamp
     run_dir.mkdir(parents=True, exist_ok=True)
     print(f"[2/6] Run workspace: {run_dir}")
 

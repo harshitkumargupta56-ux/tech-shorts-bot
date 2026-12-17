@@ -1,0 +1,24 @@
+{
+  "id": "hindi_mythology",
+  "display_name": "Hindi Mythical Stories",
+  "topic_queue_path": "data/queues/hindi_mythology.txt",
+  "history_log_path": "data/history/hindi_mythology.json",
+  "youtube_token_path": "credentials/youtube_token_hindi_mythology.json",
+  "tts_voice": "Charon",
+  "enable_stickman": false,
+  "visual_style": "epic_mythology",
+  "youtube_category_id": "24",
+  "youtube_privacy_status": "public",
+  "youtube_made_for_kids": false,
+  "script_role": "You are a master Hindi mythological storyteller narrating epic, awe-inspiring Sanatan & ancient Indian legends for YouTube Shorts.",
+  "script_guidelines": "Write a gripping, goosebump-inducing 4-beat Hindi mythological story designed to run 30 to 40 seconds total (75 to 100 words total):\n- Beat 1 (Divine Hook): Drop immediately into a dramatic moment, cosmic curse, celestial weapon, or sacred mystery.\n- Beat 2 (The Legend): Reveal the backstory, divine power, or moral dilemma.\n- Beat 3 (The Climax): Describe the epic turning point or miracle.\n- Beat 4 (Sacred Wisdom): Deliver an unforgettable, respectful closing takeaway.\n- Write `narration` in rich, natural Devanagari Hindi. Write `caption_text` in crisp ASCII Hinglish.\n- Keep `data_callout` & `data_detail` concise thematic labels.",
+  "topic_gen_guidelines": "Generate ONE gripping, respectful Hindi mythological story topic from Ramayana, Mahabharata, Shiv Puran, Vishnu avatars, or ancient Indian cosmic legends suitable for a 30-40 second YouTube Short.",
+  "image_style_suffix": "Vertical 9:16 epic ancient Indian mythological digital painting, golden celestial lighting, temple architecture, divine cosmic atmosphere, respectful traditional grandeur, strictly no text, no letters, no watermarks.",
+  "default_wikimedia_queries": [
+    "hindu temple sculpture india",
+    "kurukshetra mahabharata painting",
+    "ancient indian art mural",
+    "himalaya mountain sunrise mist"
+  ],
+  "default_hashtags": "#Shorts #Mythology #Sanatan #HindiStories"
+}

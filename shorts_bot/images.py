@@ -1,4 +1,4 @@
-"""9:16 visual generator: Gemini/Imagen AI art with smart Wikimedia Commons fallback."""
+"""9:16 channel-styled visual generator with Gemini/Imagen and Wikimedia Commons fallback."""
 
 from __future__ import annotations
 
@@ -32,6 +32,74 @@ _NOISE_WORDS = {
     "cyberpunk",
     "illustration",
     "vertical",
+    "cute",
+    "bright",
+    "sunny",
+    "cheerful",
+    "colorful",
+}
+
+STYLE_PRESETS: dict[str, dict] = {
+    "tech_noir": {
+        "contrast": 1.12,
+        "brightness": 0.90,
+        "color": 1.05,
+        "top_alpha": 115,
+        "vignette_start": 0.50,
+        "vignette_alpha": 215,
+        "vignette_rgb": (4, 6, 12),
+        "palettes": [
+            ((14, 22, 38), (4, 8, 16)),
+            ((32, 16, 24), (8, 5, 10)),
+            ((12, 30, 32), (4, 10, 14)),
+            ((28, 22, 14), (8, 6, 4)),
+        ],
+    },
+    "bright_kids": {
+        "contrast": 1.05,
+        "brightness": 1.04,
+        "color": 1.18,
+        "top_alpha": 0,
+        "vignette_start": 0.62,
+        "vignette_alpha": 155,
+        "vignette_rgb": (12, 18, 42),
+        "palettes": [
+            ((72, 188, 255), (36, 114, 214)),
+            ((255, 168, 88), (235, 95, 120)),
+            ((106, 224, 168), (42, 158, 134)),
+            ((186, 134, 255), (98, 72, 198)),
+        ],
+    },
+    "epic_mythology": {
+        "contrast": 1.14,
+        "brightness": 0.95,
+        "color": 1.16,
+        "top_alpha": 95,
+        "vignette_start": 0.52,
+        "vignette_alpha": 205,
+        "vignette_rgb": (18, 10, 4),
+        "palettes": [
+            ((74, 38, 14), (16, 8, 4)),
+            ((58, 28, 48), (14, 6, 16)),
+            ((42, 34, 18), (10, 8, 4)),
+            ((64, 22, 18), (14, 4, 6)),
+        ],
+    },
+    "anime_cinematic": {
+        "contrast": 1.18,
+        "brightness": 0.92,
+        "color": 1.22,
+        "top_alpha": 105,
+        "vignette_start": 0.52,
+        "vignette_alpha": 210,
+        "vignette_rgb": (8, 4, 18),
+        "palettes": [
+            ((34, 14, 58), (8, 4, 18)),
+            ((56, 12, 28), (12, 4, 12)),
+            ((14, 36, 62), (4, 10, 22)),
+            ((48, 20, 44), (10, 4, 14)),
+        ],
+    },
 }
 
 
@@ -48,11 +116,7 @@ def _generate_via_gemini(settings: Settings, prompt: str) -> tuple[bytes, str]:
         raise RuntimeError("GEMINI_API_KEY is missing.")
 
     client = genai.Client(api_key=settings.gemini_api_key)
-    styled_prompt = (
-        f"{prompt}. Vertical 9:16 cinematic composition, dramatic documentary lighting, "
-        "high-contrast shadows, rich atmosphere, ultra-detailed editorial illustration, "
-        "strictly no text, no letters, no numbers, no watermarks."
-    )
+    styled_prompt = f"{prompt}. {settings.channel.image_style_suffix}"
 
     errors: list[str] = []
     for model in settings.image_models:
@@ -90,11 +154,9 @@ def _generate_via_gemini(settings: Settings, prompt: str) -> tuple[bytes, str]:
     raise RuntimeError("All Gemini/Imagen models failed:\n" + "\n".join(errors))
 
 
-def _fetch_via_pollinations(prompt: str, seed: int) -> tuple[bytes, str]:
+def _fetch_via_pollinations(settings: Settings, prompt: str, seed: int) -> tuple[bytes, str]:
     """Fallback free AI image generation via Pollinations.ai."""
-    encoded = quote(
-        f"{prompt}, vertical 9:16 cinematic documentary art, moody lighting, no text"
-    )
+    encoded = quote(f"{prompt}, {settings.channel.image_style_suffix}")
     url = (
         f"https://image.pollinations.ai/prompt/{encoded}"
         f"?width={TARGET_WIDTH}&height={TARGET_HEIGHT}&nologo=true&seed={seed}"
@@ -106,8 +168,10 @@ def _fetch_via_pollinations(prompt: str, seed: int) -> tuple[bytes, str]:
     return resp.content, "pollinations"
 
 
-def _build_wikimedia_queries(keywords: str, beat_number: int) -> list[str]:
-    """Build progressive search queries from specific to broader concrete nouns."""
+def _build_wikimedia_queries(
+    keywords: str, beat_number: int, defaults: list[str]
+) -> list[str]:
+    """Build progressive search queries from specific to channel-themed defaults."""
     words = [w.strip(",.") for w in keywords.split() if w.strip(",.")]
     clean = [w for w in words if w.lower() not in _NOISE_WORDS]
 
@@ -122,14 +186,8 @@ def _build_wikimedia_queries(keywords: str, beat_number: int) -> list[str]:
         if len(word) >= 4:
             candidates.append(word)
 
-    # Curated tech/business documentary fallback queries if all specific words miss
-    defaults = [
-        "silicon valley office",
-        "stock exchange trading floor",
-        "server room data center",
-        "modern glass skyscraper",
-    ]
-    candidates.append(defaults[(beat_number - 1) % len(defaults)])
+    if defaults:
+        candidates.append(defaults[(beat_number - 1) % len(defaults)])
 
     seen: set[str] = set()
     unique: list[str] = []
@@ -142,13 +200,13 @@ def _build_wikimedia_queries(keywords: str, beat_number: int) -> list[str]:
 
 
 def _fetch_via_wikimedia(
-    keywords: str, beat_number: int, used_urls: set[str]
+    keywords: str, beat_number: int, defaults: list[str], used_urls: set[str]
 ) -> tuple[bytes, str]:
-    """Fetch high-resolution public-domain / CC photography from Wikimedia Commons."""
+    """Fetch high-resolution public-domain / CC imagery from Wikimedia Commons."""
     search_url = "https://commons.wikimedia.org/w/api.php"
-    headers = {"User-Agent": "TechShortsBot/1.0 (https://github.com)"}
+    headers = {"User-Agent": "MultiChannelShortsBot/1.0 (https://github.com)"}
 
-    for query in _build_wikimedia_queries(keywords, beat_number):
+    for query in _build_wikimedia_queries(keywords, beat_number, defaults):
         params = {
             "action": "query",
             "format": "json",
@@ -186,14 +244,10 @@ def _fetch_via_wikimedia(
     raise RuntimeError(f"No Wikimedia image found for '{keywords}'.")
 
 
-def _render_procedural_card(beat_number: int) -> tuple[bytes, str]:
-    """Offline emergency fallback: dark moody cinematic gradient card."""
-    palettes = [
-        ((14, 22, 38), (4, 8, 16)),
-        ((32, 16, 24), (8, 5, 10)),
-        ((12, 30, 32), (4, 10, 14)),
-        ((28, 22, 14), (8, 6, 4)),
-    ]
+def _render_procedural_card(beat_number: int, visual_style: str = "tech_noir") -> tuple[bytes, str]:
+    """Offline emergency fallback gradient card styled per channel preset."""
+    preset = STYLE_PRESETS.get(visual_style, STYLE_PRESETS["tech_noir"])
+    palettes = preset["palettes"]
     top_rgb, bot_rgb = palettes[(beat_number - 1) % len(palettes)]
     img = Image.new("RGB", (TARGET_WIDTH, TARGET_HEIGHT))
     draw = ImageDraw.Draw(img)
@@ -208,8 +262,11 @@ def _render_procedural_card(beat_number: int) -> tuple[bytes, str]:
     return buf.getvalue(), "procedural-fallback"
 
 
-def _frame_card_9x16(raw_bytes: bytes, dest_path: Path) -> None:
-    """Center-crop to 1080x1920, apply cinematic contrast & lower-third vignette."""
+def _frame_card_9x16(
+    raw_bytes: bytes, dest_path: Path, visual_style: str = "tech_noir"
+) -> None:
+    """Center-crop to 1080x1920 and apply channel-specific color grading & vignette."""
+    preset = STYLE_PRESETS.get(visual_style, STYLE_PRESETS["tech_noir"])
     with Image.open(io.BytesIO(raw_bytes)) as src:
         img = src.convert("RGB")
 
@@ -228,24 +285,28 @@ def _frame_card_9x16(raw_bytes: bytes, dest_path: Path) -> None:
     top = max(0, (new_height - TARGET_HEIGHT) // 2)
     cropped = resized.crop((left, top, left + TARGET_WIDTH, top + TARGET_HEIGHT))
 
-    # Subtle documentary color grade (slightly richer contrast, slightly deeper mood)
-    cropped = ImageEnhance.Contrast(cropped).enhance(1.12)
-    cropped = ImageEnhance.Brightness(cropped).enhance(0.90)
+    cropped = ImageEnhance.Color(cropped).enhance(preset["color"])
+    cropped = ImageEnhance.Contrast(cropped).enhance(preset["contrast"])
+    cropped = ImageEnhance.Brightness(cropped).enhance(preset["brightness"])
 
     overlay = Image.new("RGBA", (TARGET_WIDTH, TARGET_HEIGHT), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
 
-    top_band = int(TARGET_HEIGHT * 0.22)
-    for y in range(top_band):
-        alpha = int(115 * (1.0 - y / top_band))
-        draw.line([(0, y), (TARGET_WIDTH, y)], fill=(0, 0, 0, alpha))
+    top_alpha = int(preset["top_alpha"])
+    if top_alpha > 0:
+        top_band = int(TARGET_HEIGHT * 0.22)
+        for y in range(top_band):
+            alpha = int(top_alpha * (1.0 - y / top_band))
+            draw.line([(0, y), (TARGET_WIDTH, y)], fill=(0, 0, 0, alpha))
 
-    vignette_start = int(TARGET_HEIGHT * 0.50)
+    vignette_start = int(TARGET_HEIGHT * preset["vignette_start"])
     span = TARGET_HEIGHT - vignette_start
+    vr, vg, vb = preset["vignette_rgb"]
+    max_va = int(preset["vignette_alpha"])
     for y in range(vignette_start, TARGET_HEIGHT):
         progress = (y - vignette_start) / max(1, span - 1)
-        alpha = int(215 * (progress ** 1.35))
-        draw.line([(0, y), (TARGET_WIDTH, y)], fill=(4, 6, 12, alpha))
+        alpha = int(max_va * (progress ** 1.35))
+        draw.line([(0, y), (TARGET_WIDTH, y)], fill=(vr, vg, vb, alpha))
 
     framed = Image.alpha_composite(cropped.convert("RGBA"), overlay).convert("RGB")
     dest_path.parent.mkdir(parents=True, exist_ok=True)
@@ -261,6 +322,7 @@ def generate_beat_images(
     used_urls: set[str] = set()
     gemini_disabled = settings.image_provider == "wikimedia"
     pollinations_disabled = not settings.image_fallback_pollinations
+    defaults = settings.channel.default_wikimedia_queries
 
     for beat in beats:
         raw_bytes: bytes | None = None
@@ -278,13 +340,12 @@ def generate_beat_images(
                     f"{msg.splitlines()[0]}"
                 )
                 if "limit: 0" in msg or "RESOURCE_EXHAUSTED" in msg:
-                    # Free-tier quota is 0 for Gemini image models; skip remaining beats.
                     gemini_disabled = True
 
         if raw_bytes is None and settings.image_provider != "wikimedia" and not pollinations_disabled:
             try:
                 raw_bytes, source_used = _fetch_via_pollinations(
-                    beat.image_prompt, seed=1000 + beat.beat_number
+                    settings, beat.image_prompt, seed=1000 + beat.beat_number
                 )
             except Exception as exc:  # noqa: BLE001
                 print(f"[images] Pollinations failed for beat {beat.beat_number}: {exc}")
@@ -293,14 +354,16 @@ def generate_beat_images(
         if raw_bytes is None:
             try:
                 raw_bytes, source_used = _fetch_via_wikimedia(
-                    beat.visual_keywords, beat.beat_number, used_urls
+                    beat.visual_keywords, beat.beat_number, defaults, used_urls
                 )
             except Exception as exc:  # noqa: BLE001
                 print(f"[images] Wikimedia fallback failed for beat {beat.beat_number}: {exc}")
-                raw_bytes, source_used = _render_procedural_card(beat.beat_number)
+                raw_bytes, source_used = _render_procedural_card(
+                    beat.beat_number, settings.visual_style
+                )
 
         dest_path = images_dir / f"beat_{beat.beat_number}.png"
-        _frame_card_9x16(raw_bytes, dest_path)
+        _frame_card_9x16(raw_bytes, dest_path, settings.visual_style)
         results.append(
             BeatImage(
                 beat_number=beat.beat_number,

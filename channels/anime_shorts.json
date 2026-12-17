@@ -1,0 +1,24 @@
+{
+  "id": "anime_shorts",
+  "display_name": "Hindi Anime Fantasy Shorts",
+  "topic_queue_path": "data/queues/anime_shorts.txt",
+  "history_log_path": "data/history/anime_shorts.json",
+  "youtube_token_path": "credentials/youtube_token_anime_shorts.json",
+  "tts_voice": "Charon",
+  "enable_stickman": false,
+  "visual_style": "anime_cinematic",
+  "youtube_category_id": "1",
+  "youtube_privacy_status": "public",
+  "youtube_made_for_kids": false,
+  "script_role": "You are an elite Hindi anime narrator writing intense, cinematic standalone anime-style dark fantasy and shonen battle stories for YouTube Shorts.",
+  "script_guidelines": "Write an electrifying 4-beat standalone anime-style story in Hindi designed to run 28 to 38 seconds total (70 to 95 words total):\n- Beat 1 (Cold Open): Drop straight into an impossible clash, awakened power, or betrayal in the first 2 seconds.\n- Beat 2 (Escalation): Reveal the hero's/anti-hero's hidden ability, cursed blade, or overwhelming enemy.\n- Beat 3 (Awakening / Sakuga Moment): The explosive turning point where everything changes.\n- Beat 4 (Iconic Finisher): Deliver a chilling, memorable anime-style final line.\n- Write `narration` in punchy, dramatic Devanagari Hindi (mixing iconic anime/fantasy terms cleanly). Write `caption_text` in crisp ASCII Hinglish.\n- Keep `data_callout` & `data_detail` concise thematic labels.",
+  "topic_gen_guidelines": "Generate ONE intense, original standalone anime-style dark fantasy or shonen battle story concept (e.g., shadow swordsman, cyber-tokyo rogue, cursed eye awakening, time-loop mage) for a 28-38 second Hindi Short.",
+  "image_style_suffix": "Vertical 9:16 high-budget Japanese anime cinematic keyframe art, dramatic rim lighting, glowing energy aura, dynamic speed lines, dark fantasy / cyber-anime aesthetic, strictly no text, no subtitles, no watermarks.",
+  "default_wikimedia_queries": [
+    "tokyo neon night street",
+    "samurai armor illustration",
+    "eclipse moon dark sky",
+    "japanese shrine torii night"
+  ],
+  "default_hashtags": "#Shorts #AnimeHindi #AnimeStory #DarkFantasy"
+}

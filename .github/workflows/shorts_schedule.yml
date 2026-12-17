@@ -1,7 +1,18 @@
-name: Automated Tech Shorts Pipeline
+name: Automated Multi-Channel Shorts Pipeline
 
 on:
   workflow_dispatch:
+    inputs:
+      channel:
+        description: "Channel profile ID to run"
+        required: false
+        default: "tech_hindi"
+        type: choice
+        options:
+          - tech_hindi
+          - hindi_kids
+          - hindi_mythology
+          - anime_shorts
 
 permissions:
   contents: write
@@ -31,34 +42,53 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Reconstruct .env and YouTube credentials from secrets
+      - name: Reconstruct .env and channel YouTube credentials from secrets
         env:
+          CHANNEL_ID: ${{ inputs.channel || 'tech_hindi' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YOUTUBE_CLIENT_SECRETS_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRETS_JSON }}
           YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          YOUTUBE_TOKEN_HINDI_KIDS_JSON: ${{ secrets.YOUTUBE_TOKEN_HINDI_KIDS_JSON }}
+          YOUTUBE_TOKEN_HINDI_MYTHOLOGY_JSON: ${{ secrets.YOUTUBE_TOKEN_HINDI_MYTHOLOGY_JSON }}
+          YOUTUBE_TOKEN_ANIME_SHORTS_JSON: ${{ secrets.YOUTUBE_TOKEN_ANIME_SHORTS_JSON }}
         run: |
           mkdir -p credentials
           {
+            printf 'CHANNEL_ID=%s\n' "$CHANNEL_ID"
             printf 'GEMINI_API_KEY=%s\n' "$GEMINI_API_KEY"
-            printf 'TTS_VOICE=Charon\n'
             printf 'IMAGE_PROVIDER=gemini\n'
             printf 'IMAGE_FALLBACK_POLLINATIONS=true\n'
-            printf 'YOUTUBE_PRIVACY_STATUS=public\n'
-            printf 'YOUTUBE_CATEGORY_ID=28\n'
-            printf 'YOUTUBE_MADE_FOR_KIDS=false\n'
-            printf 'ENABLE_STICKMAN=true\n'
           } > .env
           printf '%s' "$YOUTUBE_CLIENT_SECRETS_JSON" > credentials/client_secret.json
-          printf '%s' "$YOUTUBE_TOKEN_JSON" > credentials/youtube_token.json
+          case "$CHANNEL_ID" in
+            tech_hindi)
+              printf '%s' "$YOUTUBE_TOKEN_JSON" > credentials/youtube_token.json
+              ;;
+            hindi_kids)
+              printf '%s' "$YOUTUBE_TOKEN_HINDI_KIDS_JSON" > credentials/youtube_token_hindi_kids.json
+              ;;
+            hindi_mythology)
+              printf '%s' "$YOUTUBE_TOKEN_HINDI_MYTHOLOGY_JSON" > credentials/youtube_token_hindi_mythology.json
+              ;;
+            anime_shorts)
+              printf '%s' "$YOUTUBE_TOKEN_ANIME_SHORTS_JSON" > credentials/youtube_token_anime_shorts.json
+              ;;
+            *)
+              echo "Unsupported channel ID: $CHANNEL_ID" >&2
+              exit 1
+              ;;
+          esac
 
       - name: Run Shorts pipeline and upload to YouTube
-        run: python -u run_pipeline.py --upload
+        env:
+          CHANNEL_ID: ${{ inputs.channel || 'tech_hindi' }}
+        run: python -u run_pipeline.py --channel "$CHANNEL_ID" --upload
 
       - name: Upload rendered MP4 artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: rendered-short-${{ github.run_id }}
+          name: rendered-${{ inputs.channel || 'tech_hindi' }}-${{ github.run_id }}
           path: runs/**/*.mp4
           if-no-files-found: ignore
           retention-days: 7
@@ -67,10 +97,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/history_log.json data/topic_queue.txt
+          git add data/
           if git diff --cached --quiet; then
             echo "No data updates to commit."
           else
-            git commit -m "chore: log uploaded Short and update topic queue"
+            git commit -m "chore(${{ inputs.channel || 'tech_hindi' }}): log uploaded Short and update queue"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
