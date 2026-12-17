@@ -20,10 +20,10 @@ def run_smoke_test() -> Path:
         beats = [
             ScriptBeat(
                 beat_number=i,
-                narration="One two three, look at the frogs! Jumping up high over five green logs!",
-                caption_text="One two three, look at the frogs! Jumping up high over five green logs!",
-                image_prompt="Bright colorful cartoon frogs jumping on green lily pads",
-                visual_keywords="green frog cartoon illustration",
+                narration="1997 में Apple के पास सिर्फ 90 दिन बचे थे और एक $50 मिलियन दांव ने सब बदल दिया।",
+                caption_text="1997 mein Apple ke paas sirf 90 din bache the aur ek $50 million daav ne sab badal diya.",
+                image_prompt="Dramatic tech boardroom",
+                visual_keywords="apple computer vintage",
             )
             for i in range(1, 5)
         ]

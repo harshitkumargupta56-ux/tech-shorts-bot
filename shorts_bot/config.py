@@ -85,7 +85,7 @@ def get_settings() -> Settings:
             os.getenv("TTS_MODELS", ""),
             ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"],
         ),
-        tts_voice=os.getenv("TTS_VOICE", "Puck").strip() or "Puck",
+        tts_voice=os.getenv("TTS_VOICE", "Charon").strip() or "Charon",
         tts_timeout_seconds=int(os.getenv("TTS_TIMEOUT_SECONDS", "90")),
         image_provider=os.getenv("IMAGE_PROVIDER", "gemini").strip().lower() or "gemini",
         image_models=_split_csv(
@@ -101,9 +101,9 @@ def get_settings() -> Settings:
         ),
         youtube_privacy_status=os.getenv("YOUTUBE_PRIVACY_STATUS", "public").strip()
         or "public",
-        youtube_category_id=os.getenv("YOUTUBE_CATEGORY_ID", "27").strip() or "27",
+        youtube_category_id=os.getenv("YOUTUBE_CATEGORY_ID", "28").strip() or "28",
         youtube_made_for_kids=_parse_bool(
-            os.getenv("YOUTUBE_MADE_FOR_KIDS", "true"), default=True
+            os.getenv("YOUTUBE_MADE_FOR_KIDS", "false"), default=False
         ),
         ffmpeg_path=os.getenv("FFMPEG_PATH", "").strip() or None,
     )
