@@ -49,6 +49,7 @@ class Settings:
     image_models: list[str]
     image_fallback_pollinations: bool
 
+    visual_mode: str
     visual_style: str
     youtube_privacy_status: str
     youtube_category_id: str
@@ -108,6 +109,7 @@ def get_settings(channel_id: str | None = None) -> Settings:
         image_fallback_pollinations=_parse_bool(
             os.getenv("IMAGE_FALLBACK_POLLINATIONS", "true"), default=True
         ),
+        visual_mode=channel.visual_mode,
         visual_style=channel.visual_style,
         youtube_privacy_status=channel.youtube_privacy_status,
         youtube_category_id=channel.youtube_category_id,

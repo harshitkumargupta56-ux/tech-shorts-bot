@@ -6,6 +6,7 @@
   "youtube_token_path": "credentials/youtube_token_hindi_kids.json",
   "tts_voice": "Puck",
   "enable_stickman": false,
+  "visual_mode": "kids_cartoon",
   "visual_style": "bright_kids",
   "youtube_category_id": "27",
   "youtube_privacy_status": "public",

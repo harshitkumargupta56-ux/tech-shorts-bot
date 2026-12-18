@@ -18,6 +18,7 @@ class ChannelProfile:
     youtube_token_path: Path
     tts_voice: str
     enable_stickman: bool
+    visual_mode: str
     visual_style: str
     youtube_category_id: str
     youtube_privacy_status: str
@@ -55,6 +56,7 @@ def load_channel_profile(base_dir: Path, channel_id: str = "tech_hindi") -> Chan
         youtube_token_path=_resolve_repo_path(base_dir, data["youtube_token_path"]),
         tts_voice=str(data["tts_voice"]),
         enable_stickman=bool(data["enable_stickman"]),
+        visual_mode=str(data.get("visual_mode", "standard")),
         visual_style=str(data["visual_style"]),
         youtube_category_id=str(data["youtube_category_id"]),
         youtube_privacy_status=str(data.get("youtube_privacy_status", "public")),

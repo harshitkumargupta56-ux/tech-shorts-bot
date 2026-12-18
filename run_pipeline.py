@@ -120,10 +120,14 @@ def main() -> None:
         f"(model={beat_audios[0].model_used})"
     )
 
-    print("[5/6] Generating 9:16 AI illustrations & framing lower-third cards...")
-    beat_images = generate_beat_images(settings, script.beats, run_dir / "images")
-    sources = ", ".join(f"b{img.beat_number}:{img.source_used}" for img in beat_images)
-    print(f"      Images ready: {sources}")
+    if settings.visual_mode == "kids_cartoon":
+        print("[5/6] Using built-in animated 3D-shaded kids cartoon engine...")
+        beat_images = []
+    else:
+        print("[5/6] Generating 9:16 AI illustrations & framing lower-third cards...")
+        beat_images = generate_beat_images(settings, script.beats, run_dir / "images")
+        sources = ", ".join(f"b{img.beat_number}:{img.source_used}" for img in beat_images)
+        print(f"      Images ready: {sources}")
 
     output_mp4 = run_dir / "short.mp4"
     print("[6/6] Rendering 1080x1920 30fps MP4 via FFmpeg...")
@@ -134,6 +138,7 @@ def main() -> None:
         beat_images=beat_images,
         beat_audios=beat_audios,
         output_mp4=output_mp4,
+        topic=topic,
     )
     print(f"      Video rendered: {output_mp4}")
 

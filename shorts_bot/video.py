@@ -9,6 +9,11 @@ from pathlib import Path
 from shorts_bot.captions import build_ass_captions
 from shorts_bot.config import Settings
 from shorts_bot.images import BeatImage
+from shorts_bot.kids_animator import (
+    KIDS_FPS,
+    generate_nursery_music_wav,
+    render_kids_cartoon_sequence,
+)
 from shorts_bot.script_gen import ScriptBeat
 from shorts_bot.stickman import STICKMAN_FPS, render_stickman_sequence
 from shorts_bot.tts import BeatAudio
@@ -47,6 +52,107 @@ def _stage_fonts_dir(settings: Settings, run_dir: Path) -> None:
             shutil.copy2(font_file, target_fonts / font_file.name)
 
 
+def _run_ffmpeg(ffmpeg_exe: str, cmd: list[str], run_dir: Path, output_mp4: Path) -> Path:
+    result = subprocess.run(
+        [ffmpeg_exe, *cmd],
+        cwd=str(run_dir),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"FFmpeg render failed (exit {result.returncode}):\n{result.stderr[-2500:]}"
+        )
+    return output_mp4
+
+
+def _render_kids_cartoon_video(
+    ffmpeg_exe: str,
+    run_dir: Path,
+    topic: str,
+    beats: list[ScriptBeat],
+    beat_audios: list[BeatAudio],
+    exact_durations: list[float],
+    ass_path: Path,
+    output_mp4: Path,
+) -> Path:
+    total_dur = sum(exact_durations)
+    frames_dir = render_kids_cartoon_sequence(
+        topic=topic,
+        beats=beats,
+        beat_audios=beat_audios,
+        beat_durations=exact_durations,
+        frames_dir=run_dir / "kids_frames",
+    )
+    music_wav = generate_nursery_music_wav(run_dir / "kids_music.wav", total_dur + 0.5)
+
+    cmd: list[str] = [
+        "-y",
+        "-framerate",
+        str(KIDS_FPS),
+        "-i",
+        f"{frames_dir.relative_to(run_dir).as_posix()}/frame_%04d.png",
+    ]
+    for audio in beat_audios:
+        cmd.extend(["-i", audio.wav_path.relative_to(run_dir).as_posix()])
+    cmd.extend(["-i", music_wav.relative_to(run_dir).as_posix()])
+
+    n_beats = len(beats)
+    music_idx = 1 + n_beats
+    filter_parts: list[str] = [
+        f"[0:v]scale={WIDTH}:{HEIGHT}:flags=lanczos,fps={FPS},setsar=1,"
+        f"trim=duration={total_dur:.4f},setpts=PTS-STARTPTS[vcat]"
+    ]
+    for idx, dur in enumerate(exact_durations):
+        aud_idx = 1 + idx
+        filter_parts.append(
+            f"[{aud_idx}:a]apad,atrim=duration={dur:.4f},asetpts=PTS-STARTPTS[a{idx}]"
+        )
+
+    voice_concat = "".join(f"[a{i}]" for i in range(n_beats))
+    rel_ass = ass_path.relative_to(run_dir).as_posix()
+    filter_parts.extend(
+        [
+            f"{voice_concat}concat=n={n_beats}:v=0:a=1[vvoice]",
+            f"[{music_idx}:a]volume=0.22,atrim=duration={total_dur:.4f},asetpts=PTS-STARTPTS[vmusic]",
+            "[vvoice][vmusic]amix=inputs=2:duration=first:dropout_transition=0,"
+            "loudnorm=I=-14:TP=-1.5:LRA=11[aout]",
+            f"[vcat]ass={rel_ass}:fontsdir=fonts,format=yuv420p[vout]",
+        ]
+    )
+
+    rel_out = output_mp4.relative_to(run_dir).as_posix()
+    cmd.extend(
+        [
+            "-filter_complex",
+            ";".join(filter_parts),
+            "-map",
+            "[vout]",
+            "-map",
+            "[aout]",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "medium",
+            "-crf",
+            "20",
+            "-r",
+            str(FPS),
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
+            "-ar",
+            "48000",
+            "-movflags",
+            "+faststart",
+            rel_out,
+        ]
+    )
+    return _run_ffmpeg(ffmpeg_exe, cmd, run_dir, output_mp4)
+
+
 def render_video(
     settings: Settings,
     run_dir: Path,
@@ -54,8 +160,9 @@ def render_video(
     beat_images: list[BeatImage],
     beat_audios: list[BeatAudio],
     output_mp4: Path,
+    topic: str = "",
 ) -> Path:
-    """Render 1080x1920 30fps MP4 with Ken Burns zoom, stickman explainer, and ASS captions."""
+    """Render 1080x1920 30fps MP4 with channel-appropriate visuals, audio, and ASS captions."""
     ffmpeg_exe = resolve_ffmpeg(settings)
     _stage_fonts_dir(settings, run_dir)
 
@@ -69,6 +176,18 @@ def render_video(
         output_path=run_dir / "captions.ass",
     )
 
+    if settings.visual_mode == "kids_cartoon":
+        return _render_kids_cartoon_video(
+            ffmpeg_exe=ffmpeg_exe,
+            run_dir=run_dir,
+            topic=topic,
+            beats=beats,
+            beat_audios=beat_audios,
+            exact_durations=exact_durations,
+            ass_path=ass_path,
+            output_mp4=output_mp4,
+        )
+
     stickman_dir: Path | None = None
     if settings.enable_stickman:
         stickman_dir = render_stickman_sequence(
@@ -79,13 +198,11 @@ def render_video(
             stickman_dir=run_dir / "stickman",
         )
 
-    cmd: list[str] = [ffmpeg_exe, "-y"]
+    cmd: list[str] = ["-y"]
     for img in beat_images:
-        rel_img = img.image_path.relative_to(run_dir).as_posix()
-        cmd.extend(["-i", rel_img])
+        cmd.extend(["-i", img.image_path.relative_to(run_dir).as_posix()])
     for audio in beat_audios:
-        rel_aud = audio.wav_path.relative_to(run_dir).as_posix()
-        cmd.extend(["-i", rel_aud])
+        cmd.extend(["-i", audio.wav_path.relative_to(run_dir).as_posix()])
     if stickman_dir is not None:
         cmd.extend(["-framerate", str(STICKMAN_FPS), "-i", "stickman/frame_%04d.png"])
 
@@ -152,16 +269,4 @@ def render_video(
         ]
     )
 
-    result = subprocess.run(
-        cmd,
-        cwd=str(run_dir),
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode != 0:
-        raise RuntimeError(
-            f"FFmpeg render failed (exit {result.returncode}):\n{result.stderr[-2500:]}"
-        )
-
-    return output_mp4
+    return _run_ffmpeg(ffmpeg_exe, cmd, run_dir, output_mp4)
