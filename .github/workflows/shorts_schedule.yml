@@ -79,9 +79,12 @@ jobs:
               ;;
           esac
 
-      - name: Run Shorts pipeline and upload to YouTube
+      - name: Run Shorts pipeline and upload to YouTube (and Instagram Reels if configured)
         env:
           CHANNEL_ID: ${{ inputs.channel || 'tech_hindi' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
         run: python -u run_pipeline.py --channel "$CHANNEL_ID" --upload
 
       - name: Upload rendered MP4 artifact

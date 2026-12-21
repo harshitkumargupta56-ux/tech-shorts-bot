@@ -59,6 +59,8 @@ class Settings:
     youtube_made_for_kids: bool
     enable_stickman: bool
     stickman_style: str
+    instagram_access_token: str
+    instagram_user_id: str
     ffmpeg_path: str | None
 
 
@@ -123,5 +125,7 @@ def get_settings(channel_id: str | None = None) -> Settings:
         youtube_made_for_kids=channel.youtube_made_for_kids,
         enable_stickman=channel.enable_stickman,
         stickman_style=channel.stickman_style,
+        instagram_access_token=os.getenv("INSTAGRAM_ACCESS_TOKEN", "").strip(),
+        instagram_user_id=os.getenv("INSTAGRAM_USER_ID", "").strip(),
         ffmpeg_path=os.getenv("FFMPEG_PATH", "").strip() or None,
     )

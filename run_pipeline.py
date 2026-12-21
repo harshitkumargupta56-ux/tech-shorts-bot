@@ -10,6 +10,7 @@ from pathlib import Path
 from shorts_bot.channels import list_channel_ids
 from shorts_bot.config import BASE_DIR, get_settings
 from shorts_bot.images import generate_beat_images
+from shorts_bot.instagram import upload_reel
 from shorts_bot.script_gen import generate_script
 from shorts_bot.topics import get_series_context, log_topic
 from shorts_bot.tts import synthesize_beats
@@ -156,6 +157,16 @@ def main() -> None:
             series_ctx=series_ctx,
         )
         print(f"[upload] Published: https://youtube.com/shorts/{video_id}")
+
+        if settings.instagram_access_token and settings.instagram_user_id:
+            try:
+                print("[instagram] Cross-posting MP4 as Instagram Reel...")
+                ig_id = upload_reel(settings, output_mp4, script)
+                print(f"[instagram] Published Reel ID: {ig_id}")
+            except Exception as exc:  # noqa: BLE001
+                print(f"[instagram] Warning: Reel upload failed ({exc})")
+        else:
+            print("[instagram] Skipped (INSTAGRAM_ACCESS_TOKEN / INSTAGRAM_USER_ID not set).")
     else:
         print("[dry-run] Skipped YouTube upload and history_log.json update.")
 
