@@ -308,6 +308,19 @@ def _frame_card_9x16(
         alpha = int(max_va * (progress ** 1.35))
         draw.line([(0, y), (TARGET_WIDTH, y)], fill=(vr, vg, vb, alpha))
 
+    if visual_style == "epic_mythology":
+        # Warm golden sunbeam / divine glow radiating from upper-right corner
+        glow_band = int(TARGET_HEIGHT * 0.48)
+        for y in range(glow_band):
+            alpha = int(68 * (1.0 - y / glow_band) ** 1.5)
+            draw.line([(0, y), (TARGET_WIDTH, y)], fill=(255, 204, 96, alpha))
+        for ray_i in range(4):
+            x_top = 560 + ray_i * 145
+            draw.polygon(
+                [(x_top, 0), (x_top + 90, 0), (x_top - 420, int(TARGET_HEIGHT * 0.68)), (x_top - 520, int(TARGET_HEIGHT * 0.68))],
+                fill=(255, 224, 140, 22),
+            )
+
     framed = Image.alpha_composite(cropped.convert("RGBA"), overlay).convert("RGB")
     dest_path.parent.mkdir(parents=True, exist_ok=True)
     framed.save(dest_path, format="PNG", optimize=True)

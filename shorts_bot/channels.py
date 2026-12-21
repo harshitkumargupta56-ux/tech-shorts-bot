@@ -18,6 +18,7 @@ class ChannelProfile:
     youtube_token_path: Path
     tts_voice: str
     enable_stickman: bool
+    stickman_style: str
     visual_mode: str
     visual_style: str
     caption_style: str
@@ -58,6 +59,7 @@ def load_channel_profile(base_dir: Path, channel_id: str = "tech_hindi") -> Chan
         youtube_token_path=_resolve_repo_path(base_dir, data["youtube_token_path"]),
         tts_voice=str(data["tts_voice"]),
         enable_stickman=bool(data["enable_stickman"]),
+        stickman_style=str(data.get("stickman_style", "tech")),
         visual_mode=str(data.get("visual_mode", "standard")),
         visual_style=str(data["visual_style"]),
         caption_style=str(data.get("caption_style", "pop_bottom")),

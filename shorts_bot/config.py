@@ -57,6 +57,7 @@ class Settings:
     youtube_category_id: str
     youtube_made_for_kids: bool
     enable_stickman: bool
+    stickman_style: str
     ffmpeg_path: str | None
 
 
@@ -119,5 +120,6 @@ def get_settings(channel_id: str | None = None) -> Settings:
         youtube_category_id=channel.youtube_category_id,
         youtube_made_for_kids=channel.youtube_made_for_kids,
         enable_stickman=channel.enable_stickman,
+        stickman_style=channel.stickman_style,
         ffmpeg_path=os.getenv("FFMPEG_PATH", "").strip() or None,
     )

@@ -197,6 +197,7 @@ def render_video(
             beat_audios=beat_audios,
             beat_durations=exact_durations,
             stickman_dir=run_dir / "stickman",
+            beat_images=beat_images,
         )
 
     cmd: list[str] = ["-y"]
