@@ -51,6 +51,8 @@ class Settings:
 
     visual_mode: str
     visual_style: str
+    caption_style: str
+    crossfade_seconds: float
     youtube_privacy_status: str
     youtube_category_id: str
     youtube_made_for_kids: bool
@@ -111,6 +113,8 @@ def get_settings(channel_id: str | None = None) -> Settings:
         ),
         visual_mode=channel.visual_mode,
         visual_style=channel.visual_style,
+        caption_style=channel.caption_style,
+        crossfade_seconds=channel.crossfade_seconds,
         youtube_privacy_status=channel.youtube_privacy_status,
         youtube_category_id=channel.youtube_category_id,
         youtube_made_for_kids=channel.youtube_made_for_kids,

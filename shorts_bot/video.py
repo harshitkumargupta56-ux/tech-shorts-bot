@@ -174,6 +174,7 @@ def render_video(
         beats=beats,
         beat_durations=exact_durations,
         output_path=run_dir / "captions.ass",
+        caption_style=settings.caption_style,
     )
 
     if settings.visual_mode == "kids_cartoon":
@@ -208,34 +209,58 @@ def render_video(
 
     n_beats = len(beats)
     filter_parts: list[str] = []
+    xf = max(0.0, float(settings.crossfade_seconds))
+    xf_frames = round(xf * FPS) if xf > 0 else 0
 
     for idx, (frames, dur) in enumerate(zip(frame_counts, exact_durations)):
+        extra_f = xf_frames if (xf_frames > 0 and idx < n_beats - 1) else 0
+        clip_frames = frames + extra_f
+        clip_dur = clip_frames / float(FPS)
+
+        if idx % 2 == 0:
+            z_expr = "min(zoom+0.0006,1.15)"
+        else:
+            z_expr = "if(lte(on,1),1.14,max(1.0,zoom-0.0005))"
+
         filter_parts.append(
             f"[{idx}:v]scale=1620:2880:flags=lanczos,"
-            f"zoompan=z='min(zoom+0.0007,1.15)':"
+            f"zoompan=z='{z_expr}':"
             f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-            f"d={frames}:s={WIDTH}x{HEIGHT}:fps={FPS},"
-            f"setsar=1,trim=duration={dur:.4f},setpts=PTS-STARTPTS[v{idx}]"
+            f"d={clip_frames}:s={WIDTH}x{HEIGHT}:fps={FPS},"
+            f"setsar=1,trim=duration={clip_dur:.4f},setpts=PTS-STARTPTS[v{idx}]"
         )
         audio_input_idx = n_beats + idx
         filter_parts.append(
             f"[{audio_input_idx}:a]apad,atrim=duration={dur:.4f},asetpts=PTS-STARTPTS[a{idx}]"
         )
 
-    concat_inputs = "".join(f"[v{i}][a{i}]" for i in range(n_beats))
     rel_ass = ass_path.relative_to(run_dir).as_posix()
+    audio_concat = "".join(f"[a{i}]" for i in range(n_beats))
+
+    if xf > 0 and n_beats > 1:
+        offset = 0.0
+        prev_v = "v0"
+        for idx in range(1, n_beats):
+            offset += exact_durations[idx - 1]
+            out_v = "vcat" if idx == n_beats - 1 else f"vx{idx}"
+            filter_parts.append(
+                f"[{prev_v}][v{idx}]xfade=transition=fade:duration={xf:.3f}:offset={offset:.4f}[{out_v}]"
+            )
+            prev_v = out_v
+        filter_parts.append(f"{audio_concat}concat=n={n_beats}:v=0:a=1[acat]")
+    else:
+        concat_inputs = "".join(f"[v{i}][a{i}]" for i in range(n_beats))
+        filter_parts.append(f"{concat_inputs}concat=n={n_beats}:v=1:a=1[vcat][acat]")
 
     if stickman_dir is not None:
         stick_idx = n_beats * 2
         filter_parts.append(
-            f"{concat_inputs}concat=n={n_beats}:v=1:a=1[vcat][acat];"
             f"[vcat][{stick_idx}:v]overlay=60:1010:shortest=1[vstick];"
             f"[vstick]ass={rel_ass}:fontsdir=fonts,format=yuv420p[vout];"
             f"[acat]loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
         )
     else:
         filter_parts.append(
-            f"{concat_inputs}concat=n={n_beats}:v=1:a=1[vcat][acat];"
             f"[vcat]ass={rel_ass}:fontsdir=fonts,format=yuv420p[vout];"
             f"[acat]loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
         )

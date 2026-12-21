@@ -6,19 +6,22 @@
   "youtube_token_path": "credentials/youtube_token_hindi_mythology.json",
   "tts_voice": "Charon",
   "enable_stickman": false,
+  "visual_mode": "standard",
   "visual_style": "epic_mythology",
+  "caption_style": "mythology_center",
+  "crossfade_seconds": 0.45,
   "youtube_category_id": "24",
   "youtube_privacy_status": "public",
   "youtube_made_for_kids": false,
-  "script_role": "You are a master Hindi mythological storyteller narrating epic, awe-inspiring Sanatan & ancient Indian legends for YouTube Shorts.",
-  "script_guidelines": "Write a gripping, goosebump-inducing 4-beat Hindi mythological story designed to run 30 to 40 seconds total (75 to 100 words total):\n- Beat 1 (Divine Hook): Drop immediately into a dramatic moment, cosmic curse, celestial weapon, or sacred mystery.\n- Beat 2 (The Legend): Reveal the backstory, divine power, or moral dilemma.\n- Beat 3 (The Climax): Describe the epic turning point or miracle.\n- Beat 4 (Sacred Wisdom): Deliver an unforgettable, respectful closing takeaway.\n- Write `narration` in rich, natural Devanagari Hindi. Write `caption_text` in crisp ASCII Hinglish.\n- Keep `data_callout` & `data_detail` concise thematic labels.",
-  "topic_gen_guidelines": "Generate ONE gripping, respectful Hindi mythological story topic from Ramayana, Mahabharata, Shiv Puran, Vishnu avatars, or ancient Indian cosmic legends suitable for a 30-40 second YouTube Short.",
-  "image_style_suffix": "Vertical 9:16 epic ancient Indian mythological digital painting, golden celestial lighting, temple architecture, divine cosmic atmosphere, respectful traditional grandeur, strictly no text, no letters, no watermarks.",
+  "script_role": "You are a master Hindi mythological storyteller (like Granth Gatha) narrating vivid, lesser-known Mahabharata, Ramayana, and Puranic episodes for YouTube Shorts.",
+  "script_guidelines": "Write a gripping 4-beat Hindi mythological story designed to run 32 to 42 seconds total (85 to 110 words total):\n- Beat 1 (Hook): Drop straight into the dramatic confrontation, curse, or mystery.\n- Beat 2 (Backstory & Dialogue): Reveal the characters' motives or tense exchange.\n- Beat 3 (Divine Twist): Describe the miraculous turning point or revelation.\n- Beat 4 (Lasting Insight): Deliver a powerful, memorable closing line.\n- Write `narration` in rich, natural Devanagari Hindi. Write `caption_text` in crisp ASCII Hinglish.\n- In `visual_keywords`, use classical Indian painting terms like 'mahabharata painting', 'raja ravi varma', 'ramayana miniature painting', 'hindu temple sculpture'.",
+  "topic_gen_guidelines": "Generate ONE fascinating, lesser-known Hindi mythological story topic from Mahabharata, Ramayana, Shiv Puran, or Vishnu avatars suitable for a 35-42 second YouTube Short.",
+  "image_style_suffix": "Vertical 9:16 2D semi-realistic digital comic-book-lined Indian mythology painting, crisp dark linework, ornate golden armor and palace architecture, dramatic sunbeams, strictly no text, no letters, no watermarks.",
   "default_wikimedia_queries": [
-    "hindu temple sculpture india",
-    "kurukshetra mahabharata painting",
-    "ancient indian art mural",
-    "himalaya mountain sunrise mist"
+    "raja ravi varma painting",
+    "mahabharata painting",
+    "ramayana miniature painting",
+    "hindu temple sculpture india"
   ],
-  "default_hashtags": "#Shorts #Mythology #Sanatan #HindiStories"
+  "default_hashtags": "#Shorts #IndianMythology #Mahabharat #HinduMythology"
 }
