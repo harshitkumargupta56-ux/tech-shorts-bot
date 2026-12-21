@@ -11,7 +11,7 @@ from shorts_bot.channels import list_channel_ids
 from shorts_bot.config import BASE_DIR, get_settings
 from shorts_bot.images import generate_beat_images
 from shorts_bot.script_gen import generate_script
-from shorts_bot.topics import log_topic, pick_topic
+from shorts_bot.topics import get_series_context, log_topic
 from shorts_bot.tts import synthesize_beats
 from shorts_bot.video import render_video
 from shorts_bot.youtube import upload_short
@@ -92,7 +92,7 @@ def main() -> None:
         return
 
     consume_queue = bool(args.upload or args.consume_queue)
-    topic = pick_topic(
+    topic, series_ctx = get_series_context(
         settings,
         override_topic=args.topic,
         consume_queue=consume_queue,
@@ -104,8 +104,8 @@ def main() -> None:
     run_dir.mkdir(parents=True, exist_ok=True)
     print(f"[2/6] Run workspace: {run_dir}")
 
-    print("[3/6] Generating 4-beat dramatic documentary script...")
-    script = generate_script(settings, topic)
+    print("[3/6] Generating 4-beat script...")
+    script = generate_script(settings, topic, series_ctx=series_ctx)
     (run_dir / "script.json").write_text(
         json.dumps(script.model_dump(), indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
@@ -139,6 +139,7 @@ def main() -> None:
         beat_audios=beat_audios,
         output_mp4=output_mp4,
         topic=topic,
+        banner_title=script.beats[0].data_callout if script.beats else script.title,
     )
     print(f"      Video rendered: {output_mp4}")
 
@@ -151,6 +152,8 @@ def main() -> None:
             title=script.title,
             video_id=video_id,
             model_used=script.model_used,
+            episode_summary=getattr(script, "episode_summary", ""),
+            series_ctx=series_ctx,
         )
         print(f"[upload] Published: https://youtube.com/shorts/{video_id}")
     else:

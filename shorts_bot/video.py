@@ -161,6 +161,7 @@ def render_video(
     beat_audios: list[BeatAudio],
     output_mp4: Path,
     topic: str = "",
+    banner_title: str = "",
 ) -> Path:
     """Render 1080x1920 30fps MP4 with channel-appropriate visuals, audio, and ASS captions."""
     ffmpeg_exe = resolve_ffmpeg(settings)
@@ -175,6 +176,7 @@ def render_video(
         beat_durations=exact_durations,
         output_path=run_dir / "captions.ass",
         caption_style=settings.caption_style,
+        banner_title=banner_title or topic,
     )
 
     if settings.visual_mode == "kids_cartoon":

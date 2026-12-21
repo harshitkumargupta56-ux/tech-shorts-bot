@@ -41,6 +41,25 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
 
 
+ASS_ANIME_HEADER = """[Script Info]
+Title: Anime Series Captions
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: AnimeBanner,Impact,52,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,1,0,1,4,2,8,60,60,175,1
+Style: AnimeVhs,Impact,30,&H00B8E8FF,&H00B8E8FF,&H00000000,&H00000000,0,0,0,0,100,100,2,0,1,2,1,7,48,48,330,1
+Style: PopCaption,Impact,76,&H00FFFFFF,&H0000D7FF,&H00000000,&H96000000,-1,0,0,0,100,100,2,0,1,6,4,2,70,70,220,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+
+
 def _format_ass_time(seconds: float) -> str:
     total_cs = max(0, int(round(seconds * 100)))
     cs = total_cs % 100
@@ -80,15 +99,33 @@ def build_ass_captions(
     beat_durations: list[float],
     output_path: Path,
     caption_style: str = "pop_bottom",
+    banner_title: str = "",
 ) -> Path:
-    """Generate an ASS subtitle file in either pop_bottom or mythology_center style."""
+    """Generate an ASS subtitle file in pop_bottom, mythology_center, or anime_meme style."""
     if len(beats) != len(beat_durations):
         raise ValueError("Mismatch between beats count and beat_durations count.")
 
     is_mythology = caption_style == "mythology_center"
-    header = ASS_MYTHOLOGY_HEADER if is_mythology else ASS_POP_HEADER
+    is_anime = caption_style == "anime_meme"
+    if is_mythology:
+        header = ASS_MYTHOLOGY_HEADER
+    elif is_anime:
+        header = ASS_ANIME_HEADER
+    else:
+        header = ASS_POP_HEADER
     lines: list[str] = [header.rstrip()]
     cursor = 0.0
+
+    if is_anime:
+        total_dur = sum(beat_durations)
+        clean_banner = re.sub(r"[^\x20-\x7E]", "", banner_title or "").strip()[:58]
+        if clean_banner:
+            lines.append(
+                f"Dialogue: 1,0:00:00.00,{_format_ass_time(total_dur)},AnimeBanner,,0,0,0,,{_escape_ass_text(clean_banner)}"
+            )
+        lines.append(
+            f"Dialogue: 1,0:00:00.00,{_format_ass_time(total_dur)},AnimeVhs,,0,0,0,,PLAY  //  18+ ANIME SERIES"
+        )
 
     for beat, duration in zip(beats, beat_durations):
         if is_mythology:

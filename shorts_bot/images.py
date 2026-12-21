@@ -308,6 +308,15 @@ def _frame_card_9x16(
         alpha = int(max_va * (progress ** 1.35))
         draw.line([(0, y), (TARGET_WIDTH, y)], fill=(vr, vg, vb, alpha))
 
+    if visual_style == "anime_cinematic":
+        # Meme-edit VHS framing: centered anime window with top/bottom black bars & subtle scanlines
+        draw.rectangle((0, 0, TARGET_WIDTH, 310), fill=(6, 6, 10, 245))
+        draw.rectangle((0, 1570, TARGET_WIDTH, TARGET_HEIGHT), fill=(6, 6, 10, 245))
+        for y in range(310, 1570, 5):
+            draw.line([(0, y), (TARGET_WIDTH, y)], fill=(255, 255, 255, 14))
+        draw.line((0, 310, TARGET_WIDTH, 310), fill=(255, 72, 136, 140), width=3)
+        draw.line((0, 1570, TARGET_WIDTH, 1570), fill=(86, 210, 255, 140), width=3)
+
     if visual_style == "epic_mythology":
         # Warm golden sunbeam / divine glow radiating from upper-right corner
         glow_band = int(TARGET_HEIGHT * 0.48)
@@ -326,6 +335,32 @@ def _frame_card_9x16(
     framed.save(dest_path, format="PNG", optimize=True)
 
 
+def _derive_anime_crop(
+    base_bytes: bytes, beat_number: int
+) -> tuple[bytes, str]:
+    """Create dramatic close-up / angle crop variations from a base AI anime frame."""
+    with Image.open(io.BytesIO(base_bytes)) as src:
+        img = src.convert("RGB")
+
+    w, h = img.size
+    # Distinct focal crops across beats so each beat feels like a fresh camera cut
+    crops = [
+        (0.0, 0.0, 1.0, 1.0),
+        (0.14, 0.06, 0.94, 0.78),   # Upper-right close-up
+        (0.04, 0.14, 0.84, 0.88),   # Lower-left reaction cut
+        (0.18, 0.12, 0.82, 0.74),   # Tight dramatic close-up
+    ]
+    x0f, y0f, x1f, y1f = crops[(beat_number - 1) % len(crops)]
+    cropped = img.crop((int(w * x0f), int(h * y0f), int(w * x1f), int(h * y1f)))
+    if beat_number == 3:
+        cropped = ImageEnhance.Color(cropped).enhance(1.25)
+    elif beat_number == 4:
+        cropped = ImageEnhance.Contrast(cropped).enhance(1.15)
+    buf = io.BytesIO()
+    cropped.save(buf, format="PNG")
+    return buf.getvalue(), f"anime-cut-b{beat_number}"
+
+
 def generate_beat_images(
     settings: Settings, beats: list[ScriptBeat], images_dir: Path
 ) -> list[BeatImage]:
@@ -336,6 +371,7 @@ def generate_beat_images(
     gemini_disabled = settings.image_provider == "wikimedia"
     pollinations_disabled = not settings.image_fallback_pollinations
     defaults = settings.channel.default_wikimedia_queries
+    base_anime_bytes: bytes | None = None
 
     for beat in beats:
         raw_bytes: bytes | None = None
@@ -363,6 +399,12 @@ def generate_beat_images(
             except Exception as exc:  # noqa: BLE001
                 print(f"[images] Pollinations failed for beat {beat.beat_number}: {exc}")
                 pollinations_disabled = True
+
+        if raw_bytes is not None and settings.visual_style == "anime_cinematic" and base_anime_bytes is None:
+            base_anime_bytes = raw_bytes
+
+        if raw_bytes is None and settings.visual_style == "anime_cinematic" and base_anime_bytes is not None:
+            raw_bytes, source_used = _derive_anime_crop(base_anime_bytes, beat.beat_number)
 
         if raw_bytes is None:
             try:

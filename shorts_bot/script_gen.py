@@ -8,6 +8,7 @@ from google.genai import types
 from pydantic import BaseModel, Field, field_validator
 
 from shorts_bot.config import Settings
+from shorts_bot.topics import SeriesContext
 
 
 class ScriptBeat(BaseModel):
@@ -63,7 +64,11 @@ class ShortScript(BaseModel):
         description="6 to 10 relevant YouTube tags (Hindi tech facts, AI experiment, science shorts)."
     )
     beats: list[ScriptBeat] = Field(
-        description="Exactly 4 sequential narrative beats totaling 40-50 seconds."
+        description="Exactly 4 sequential narrative beats."
+    )
+    episode_summary: str = Field(
+        default="",
+        description="1 concise sentence summarizing what happened in this episode for next-episode continuity.",
     )
     model_used: str = Field(default="", exclude=True)
 
@@ -75,11 +80,30 @@ class ShortScript(BaseModel):
         return beats
 
 
-def _build_prompt(settings: Settings, topic: str) -> str:
+def _build_prompt(
+    settings: Settings, topic: str, series_ctx: SeriesContext | None = None
+) -> str:
     ch = settings.channel
+    series_block = ""
+    if series_ctx is not None:
+        recap = "\n".join(f"- {s}" for s in series_ctx.previous_summaries) or "(Opening Episode 1 — introduce the characters and premise!)"
+        finale_note = (
+            "This is the FINAL Episode 10/10 — resolve the arc with a huge romantic/dramatic payoff!"
+            if series_ctx.episode_number >= series_ctx.episodes_total
+            else f"End on a spicy/dramatic cliffhanger leading directly into Episode {series_ctx.episode_number + 1}!"
+        )
+        series_block = (
+            f"\nCONTINUING SERIES CONTEXT:\n"
+            f"- Storyline (Arc #{series_ctx.arc_number}): {series_ctx.storyline}\n"
+            f"- Current Episode: {series_ctx.episode_number} of {series_ctx.episodes_total}\n"
+            f"- Previous Episodes Recap:\n{recap}\n"
+            f"- Continuity Rule: Continue directly from the previous episodes with the SAME characters and plot. {finale_note}\n"
+        )
+
     return (
         f"{ch.script_role}\n\n"
-        f"Topic: {topic}\n\n"
+        f"Topic: {topic}\n"
+        f"{series_block}\n"
         f"{ch.script_guidelines}\n\n"
         "Universal strict rules:\n"
         "- `narration` must contain ONLY spoken words (no brackets, no SFX notes, no emojis).\n"
@@ -133,13 +157,15 @@ def _call_generate_content_api(
     return script
 
 
-def generate_script(settings: Settings, topic: str) -> ShortScript:
+def generate_script(
+    settings: Settings, topic: str, series_ctx: SeriesContext | None = None
+) -> ShortScript:
     """Generate a 4-beat structured JSON script using Interactions API with fallback."""
     if not settings.gemini_api_key:
         raise RuntimeError("GEMINI_API_KEY is required to generate scripts.")
 
     client = genai.Client(api_key=settings.gemini_api_key)
-    prompt = _build_prompt(settings, topic)
+    prompt = _build_prompt(settings, topic, series_ctx=series_ctx)
     errors: list[str] = []
 
     for model in settings.script_models:

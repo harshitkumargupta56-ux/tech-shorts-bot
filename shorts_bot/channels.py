@@ -23,6 +23,7 @@ class ChannelProfile:
     visual_style: str
     caption_style: str
     crossfade_seconds: float
+    episodes_per_story: int
     youtube_category_id: str
     youtube_privacy_status: str
     youtube_made_for_kids: bool
@@ -64,6 +65,7 @@ def load_channel_profile(base_dir: Path, channel_id: str = "tech_hindi") -> Chan
         visual_style=str(data["visual_style"]),
         caption_style=str(data.get("caption_style", "pop_bottom")),
         crossfade_seconds=float(data.get("crossfade_seconds", 0.0)),
+        episodes_per_story=max(1, int(data.get("episodes_per_story", 1))),
         youtube_category_id=str(data["youtube_category_id"]),
         youtube_privacy_status=str(data.get("youtube_privacy_status", "public")),
         youtube_made_for_kids=bool(data["youtube_made_for_kids"]),

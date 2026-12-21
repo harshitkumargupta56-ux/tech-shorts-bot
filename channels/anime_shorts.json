@@ -1,24 +1,28 @@
 {
   "id": "anime_shorts",
-  "display_name": "Hindi Anime Fantasy Shorts",
+  "display_name": "Hindi Anime RomCom Series",
   "topic_queue_path": "data/queues/anime_shorts.txt",
   "history_log_path": "data/history/anime_shorts.json",
   "youtube_token_path": "credentials/youtube_token_anime_shorts.json",
-  "tts_voice": "Charon",
+  "tts_voice": "Puck",
   "enable_stickman": false,
+  "visual_mode": "standard",
   "visual_style": "anime_cinematic",
+  "caption_style": "anime_meme",
+  "crossfade_seconds": 0.35,
+  "episodes_per_story": 10,
   "youtube_category_id": "1",
   "youtube_privacy_status": "public",
   "youtube_made_for_kids": false,
-  "script_role": "You are an elite Hindi anime narrator writing intense, cinematic standalone anime-style dark fantasy and shonen battle stories for YouTube Shorts.",
-  "script_guidelines": "Write an electrifying 4-beat standalone anime-style story in Hindi designed to run 28 to 38 seconds total (70 to 95 words total):\n- Beat 1 (Cold Open): Drop straight into an impossible clash, awakened power, or betrayal in the first 2 seconds.\n- Beat 2 (Escalation): Reveal the hero's/anti-hero's hidden ability, cursed blade, or overwhelming enemy.\n- Beat 3 (Awakening / Sakuga Moment): The explosive turning point where everything changes.\n- Beat 4 (Iconic Finisher): Deliver a chilling, memorable anime-style final line.\n- Write `narration` in punchy, dramatic Devanagari Hindi (mixing iconic anime/fantasy terms cleanly). Write `caption_text` in crisp ASCII Hinglish.\n- Keep `data_callout` & `data_detail` concise thematic labels.",
-  "topic_gen_guidelines": "Generate ONE intense, original standalone anime-style dark fantasy or shonen battle story concept (e.g., shadow swordsman, cyber-tokyo rogue, cursed eye awakening, time-loop mage) for a 28-38 second Hindi Short.",
-  "image_style_suffix": "Vertical 9:16 high-budget Japanese anime cinematic keyframe art, dramatic rim lighting, glowing energy aura, dynamic speed lines, dark fantasy / cyber-anime aesthetic, strictly no text, no subtitles, no watermarks.",
+  "script_role": "You are a witty, dramatic Hindi anime storyteller creating addictive 10-episode 18+ mature romantic-comedy & spicy relationship-drama anime Shorts (PG-13 YouTube-safe: funny misunderstandings, secret crushes, jealous rivals, caught-in-the-act awkwardness — never explicit nudity).",
+  "script_guidelines": "Write a fast, punchy 4-beat Hindi episode designed to run 20 to 28 seconds total (55 to 75 words total):\n- Beat 1 (Hook): Drop straight into an awkward, spicy, or hilarious romantic-drama moment.\n- Beat 2 (Complication): Show the rival, secret crush, or embarrassing misunderstanding escalating.\n- Beat 3 (Plot Twist): Drop a funny or shocking relationship reveal.\n- Beat 4 (Cliffhanger / Finale): End with a teasing cliffhanger (for Ep 1-9) or romantic payoff (for Ep 10).\n- CRITICAL: Write `narration` STRICTLY in Hindi Devanagari script (e.g. 'मेरी ज़िंदगी तब बर्बाद हो गई...'), NEVER Roman letters. Write `caption_text` in crisp ASCII Hinglish.\n- In Beat 1's `data_callout`, write a short, viral meme-style top hook line in English/Hinglish with episode tag (max 50 chars, e.g. 'EP 01/10: RIVAL ROOMMATE WAR!').\n- Keep `episode_summary` to 1 clear sentence describing what happened in this episode for Episode N+1 continuity.",
+  "topic_gen_guidelines": "Generate ONE addictive, YouTube-safe 18+ mature romantic-comedy or relationship-drama anime 10-episode storyline premise (college romance, office rival romance, fake dating, secret roommate drama).",
+  "image_style_suffix": "Vertical 9:16 modern Japanese romance/drama anime screenshot aesthetic, expressive anime characters in dramatic lighting, vivid colors, crisp anime lineart, strictly PG-13, no text, no subtitles, no watermarks.",
   "default_wikimedia_queries": [
     "tokyo neon night street",
-    "samurai armor illustration",
-    "eclipse moon dark sky",
-    "japanese shrine torii night"
+    "japanese cafe interior night",
+    "cherry blossom night japan",
+    "tokyo apartment balcony view"
   ],
-  "default_hashtags": "#Shorts #AnimeHindi #AnimeStory #DarkFantasy"
+  "default_hashtags": "#Shorts #AnimeHindi #AnimeRomCom #AnimeEdit"
 }
