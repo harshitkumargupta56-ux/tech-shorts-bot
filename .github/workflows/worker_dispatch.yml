@@ -1,0 +1,48 @@
+name: AutoShorts Web Remote Worker
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Job UUID from AutoShorts Studio"
+        required: true
+        type: string
+      callback_base_url:
+        description: "Web app base URL"
+        required: true
+        type: string
+
+concurrency:
+  group: remote-job-${{ inputs.job_id }}
+  cancel-in-progress: false
+
+jobs:
+  render-and-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout worker code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install FFmpeg & Hindi Devanagari fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Execute remote creator job
+        env:
+          WORKER_SECRET: ${{ secrets.WORKER_SECRET }}
+        run: |
+          python -u run_remote_job.py \
+            --job-id "${{ inputs.job_id }}" \
+            --callback-base-url "${{ inputs.callback_base_url }}"
