@@ -149,5 +149,13 @@
     "model_used": "gemini-3.5-flash-lite",
     "episode_summary": "Explored the catastrophic global collapse of GPS, banking, and communications if all satellites suddenly stopped working.",
     "timestamp_utc": "2026-12-23T06:02:38.217065+00:00"
+  },
+  {
+    "topic": "the hidden quantum code that lets scientists teleport information across space instantly",
+    "title": "Quantum Teleportation Kya Hai? #Shorts",
+    "video_id": "lFVZWc1MhSw",
+    "model_used": "gemini-3.5-flash-lite",
+    "episode_summary": "Explored how quantum entanglement enables instant information teleportation across space without delay.",
+    "timestamp_utc": "2026-12-23T18:03:36.141509+00:00"
   }
 ]
