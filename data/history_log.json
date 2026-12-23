@@ -141,5 +141,13 @@
     "model_used": "gemini-3.5-flash-lite",
     "episode_summary": "Explored how extreme gravity near a black hole causes severe time dilation making time move significantly slower.",
     "timestamp_utc": "2026-12-22T18:02:24.756674+00:00"
+  },
+  {
+    "topic": "What Would Happen If All Satellites Around Earth Stopped Working Today?",
+    "title": "What If All Satellites Stop Working Today? 🛰️ #Shorts",
+    "video_id": "mhvmPHplWNU",
+    "model_used": "gemini-3.5-flash-lite",
+    "episode_summary": "Explored the catastrophic global collapse of GPS, banking, and communications if all satellites suddenly stopped working.",
+    "timestamp_utc": "2026-12-23T06:02:38.217065+00:00"
   }
 ]
