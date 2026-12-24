@@ -67,5 +67,13 @@
     "model_used": "gemini-3.5-flash-lite",
     "episode_summary": "Nanhe mendhakon ne paani mein kood-fand karke aur naach-gaana karke bachon ko khub hasaya.",
     "timestamp_utc": "2026-12-23T18:31:59.762445+00:00"
+  },
+  {
+    "topic": "Suraj Dada Subah Aaye: Brush Karo Aur School Chalo",
+    "title": "Suraj Dada Subah Aaye: Brush Karo Aur School Chalo #Shorts",
+    "video_id": "aKQTgqXevRU",
+    "model_used": "gemini-3.5-flash-lite",
+    "episode_summary": "Suraj Dada wakes up the world as kids brush their teeth and happily head to school.",
+    "timestamp_utc": "2026-12-24T06:33:07.514355+00:00"
   }
 ]
