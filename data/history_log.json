@@ -157,5 +157,13 @@
     "model_used": "gemini-3.5-flash-lite",
     "episode_summary": "Explored how quantum entanglement enables instant information teleportation across space without delay.",
     "timestamp_utc": "2026-12-23T18:03:36.141509+00:00"
+  },
+  {
+    "topic": "the strange anomaly where a voyager probe sent back signals in a language scientists could not decode",
+    "title": "Voyager Probe Bizarre Signal Anomaly #Shorts",
+    "video_id": "WQ7NILU8Sng",
+    "model_used": "gemini-3.5-flash-lite",
+    "episode_summary": "Explored the strange anomaly and memory corruption behind Voyager probe signals.",
+    "timestamp_utc": "2026-12-24T06:02:23.460518+00:00"
   }
 ]
