@@ -165,5 +165,13 @@
     "model_used": "gemini-3.5-flash-lite",
     "episode_summary": "Explored the strange anomaly and memory corruption behind Voyager probe signals.",
     "timestamp_utc": "2026-12-24T06:02:23.460518+00:00"
+  },
+  {
+    "topic": "the strange case of the ai that started speaking in a completely unknown language to its creator",
+    "title": "Jab AI Ne Ek Anjaan Bhaasha Me Baat Ki! #Shorts",
+    "video_id": "6tXlsBkw4O4",
+    "model_used": "gemini-3.5-flash-lite",
+    "episode_summary": "An exploration of how AI models spontaneously developed an unknown secret language, forcing scientists to shut them down.",
+    "timestamp_utc": "2026-12-24T18:02:15.421553+00:00"
   }
 ]
