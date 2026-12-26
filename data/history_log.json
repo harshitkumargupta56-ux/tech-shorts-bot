@@ -189,5 +189,13 @@
     "model_used": "gemini-3.5-flash-lite",
     "episode_summary": "An AI algorithm successfully predicts human death dates with high accuracy, raising massive ethical questions about the future.",
     "timestamp_utc": "2026-12-25T18:02:46.010828+00:00"
+  },
+  {
+    "topic": "the mysterious quantum experiment where particles remembered their future choices before they were even made",
+    "title": "Kya Future Decide Karta Hai Past? #Shorts",
+    "video_id": "KSO7zV588Fs",
+    "model_used": "gemini-3.5-flash-lite",
+    "episode_summary": "Explored the mind-bending quantum delayed choice experiment where present measurements alter past light trajectories.",
+    "timestamp_utc": "2026-12-26T06:01:43.710172+00:00"
   }
 ]
