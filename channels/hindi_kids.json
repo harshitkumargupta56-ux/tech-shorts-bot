@@ -1,25 +1,26 @@
 {
   "id": "hindi_kids",
-  "display_name": "Hindi Kids Catchy Rhymes",
+  "display_name": "Hindi Manga Dark Fantasy",
   "topic_queue_path": "data/queues/hindi_kids.txt",
   "history_log_path": "data/history/hindi_kids.json",
   "youtube_token_path": "credentials/youtube_token_hindi_kids.json",
-  "tts_voice": "Puck",
+  "tts_voice": "Fenrir",
   "enable_stickman": false,
-  "visual_mode": "kids_cartoon",
-  "visual_style": "bright_kids",
-  "youtube_category_id": "27",
+  "visual_mode": "standard",
+  "visual_style": "dark_manga",
+  "caption_style": "pop_bottom",
+  "youtube_category_id": "1",
   "youtube_privacy_status": "public",
-  "youtube_made_for_kids": true,
-  "script_role": "You are a beloved Hindi children's songwriter creating super catchy, joyful rhyming poems (baalgeet) for kids ages 2-6 on YouTube Shorts.",
-  "script_guidelines": "Write a bouncy, musical 4-verse Hindi nursery rhyme designed to run 25 to 35 seconds total (65 to 90 words total):\n- Beat 1 (Catchy Hook): Immediate joyful sound words or call-and-response rhythm in simple Hindi.\n- Beat 2 (Playful Verse): Build fun with cute animals, colors, counting, or cheerful actions in clear rhyming couplets.\n- Beat 3 (Sing-Along Chorus): Memorable repeating rhythm kids can clap and sing along to.\n- Beat 4 (Happy Ending): Warm, smiling closing rhyme.\n- Write `narration` in clean, simple Devanagari Hindi. Write `caption_text` in crisp ASCII Hinglish.\n- Keep `data_callout` & `data_detail` short kid-friendly rhyme labels (unused visually when stickman is off).",
-  "topic_gen_guidelines": "Generate ONE joyful, catchy Hindi children's rhyme theme (such as animals, fruits, rainbow colors, counting 1-10, rain, sun/moon, trains, or good habits) for toddlers and kids ages 2-6.",
-  "image_style_suffix": "Vertical 9:16 bright sunny 3D Pixar-style children's picture-book illustration, vibrant cheerful colors, adorable smiling animals/characters, strictly family-friendly, no text, no letters, no watermarks.",
+  "youtube_made_for_kids": false,
+  "script_role": "You are an atmospheric, intense Hindi dark-fantasy manga storyteller (Berserk, Solo Leveling, Attack on Titan, Jujutsu Kaisen style YouTube Shorts narration).",
+  "script_guidelines": "Write a gripping, high-retention 4-beat Hindi dark-fantasy manga Short designed to run 28 to 36 seconds total (75 to 100 words total):\n- Beat 1 (0-7s Hook): Drop straight into a chilling curse, forbidden power, demon betrayal, or lone warrior's darkest moment. Immediate tension.\n- Beat 2 (7-16s World & Threat): Describe the cursed realm, ancient blade, monster, or impossible sacrifice in vivid imagery.\n- Beat 3 (16-26s Dark Awakening): Reveal the terrifying twist, hidden bloodline, or forbidden transformation.\n- Beat 4 (26-35s Haunting Payoff): End with a cold, unforgettable line or cliffhanger.\n- Write `narration` STRICTLY in dramatic Devanagari Hindi. Write `caption_text` in crisp ASCII Hinglish.\n- Keep `data_callout` & `data_detail` short atmospheric manga labels (unused visually when stickman is off).",
+  "topic_gen_guidelines": "Generate ONE original, gripping Hindi dark-fantasy manga story premise (cursed swordsman, shadow monarch awakening, demon-pact knight, eclipse blood ritual, fallen angel hunter, haunted citadel trial) suitable for a 30-35 second YouTube Short.",
+  "image_style_suffix": "Vertical 9:16 gritty Japanese dark-fantasy manga illustration, dramatic high-contrast ink linework, deep shadows, crimson and cold moonlight accents, Berserk and Solo Leveling dark aesthetic, hyper-detailed, strictly no text, no speech bubbles, no letters, no watermarks.",
   "default_wikimedia_queries": [
-    "colorful rainbow illustration",
-    "cute cartoon animal drawing",
-    "toy train colorful",
-    "cartoon stars moon night sky"
+    "dark gothic castle moonlight",
+    "medieval knight dark armor",
+    "dramatic eclipse night sky",
+    "ancient ruined temple mist"
   ],
-  "default_hashtags": "#Shorts #HindiRhymes #KidsSongs #Baalgeet"
+  "default_hashtags": "#Shorts #DarkFantasy #MangaHindi #AnimeDarkFantasy #MangaEdit"
 }
